@@ -1,6 +1,3 @@
-hjmos，是北邮的大作业，用到qume
-环境配置 
-https://my.feishu.cn/docs/doccnxrUYjtjuoNnAyxwajplSyf
+这是主分支，提交需要通过pr。不要自己审核自己
 
-docker配置好后有个xv6的文件，是可以参考的
-运行git clone https://gitee.com/zhaojiayi1101/hjmos.git克隆项目
+这是北邮操作系统实践等待大作业，hjm os项目。
