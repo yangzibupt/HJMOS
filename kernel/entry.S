@@ -1,7 +1,7 @@
 #汇编入口,qemu模拟器会先进入这里 
 
 .section .text           #汇编中的test段,用于存放运行代码,后省略此注释
-    global _entry       #导出_entry全局可见,让连接器能够识别入口
+    .global _entry       #导出_entry全局可见,让连接器能够识别入口
 _entry:
     la sp, stack0_top   #设置栈指针
     call start          #跳到c代码中的start()
