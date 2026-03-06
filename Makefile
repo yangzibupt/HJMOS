@@ -1,4 +1,4 @@
--include Kernel/*.d
+-include kernel/*.d
 ############# Makefile定义常熟部分 #############
 K=kernel                                
 U=user
