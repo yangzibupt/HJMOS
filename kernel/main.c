@@ -3,7 +3,7 @@
 
 #define UART0 0x10000000L //QEMU virt中负责字符串输出的uart基地址
 
-static void puts(char c){//尽量用static定义这种非递归函数
+static void putc(char c){//尽量用static定义这种非递归函数
     *(volatile uint8_t*)UART0 = c;//volatile 告诉编译器编译为真实地址，不能优化
 }
 static void puts(const char *s){
