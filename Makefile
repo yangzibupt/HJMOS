@@ -1,4 +1,4 @@
--include $(K)/*.d
+-include Kernel/*.d
 ############# Makefile定义常熟部分 #############
 K=kernel                                
 U=user
@@ -11,9 +11,9 @@ OBJS = \
 QEMU = qemu-system-riscv64                                    # 目标平台
 
 TOOLPREFLIX = riscv64-unkown-elf-                             # 交叉编译工具前缀
-CC=$(TOOLPREFIX)gcc                                           # C 编译器
-LD=$(TOOLPREFIX)ld                                            # 链接器
-OBJDUMP=$(TOOLPREFIX)objdump                                  # 反汇编工具
+CC=$(TOOLPREFLIX)gcc                                           # C 编译器
+LD=$(TOOLPREFLIX)ld                                            # 链接器
+OBJDUMP=$(TOOLPREFLIX)objdump                                  # 反汇编工具
 
 CFLAGS = -Wall -Werror -O -ggdb -MD                           # 编译选项：
                                                               # -Wall: 打开常见警告
@@ -42,7 +42,7 @@ LDFLAGS = -z max-page-size=4096                               # 告诉链接器�
 # 特殊符号 ：
 # $@ 当前目标
 $(K)/kernel: $(OBJS) $(K)/kernel.ld                           # 生成内核镜像kernel/kernel；依赖.o 和.ld
-	$(LD) $(LDFLAGS) -T $(K)/kernel.ld -o $@ $(OBJS)                                      
+  $(LD) $(LDFLAGS) -T $(K)/kernel.ld -o $@ $(OBJS)                                      
 	$(OBJDUMP) -S $@ > $(K)/kernel.asm    
 
 
