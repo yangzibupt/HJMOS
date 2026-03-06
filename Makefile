@@ -1,3 +1,4 @@
+.DEFAULT_GOAL := qemu
 ############# Makefile定义常熟部分 #############
 K=kernel                                
 U=user
