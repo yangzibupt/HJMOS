@@ -43,16 +43,15 @@ LDFLAGS = -z max-page-size=4096                               # 告诉链接器�
 #   ...
 # 特殊符号 ：
 # $@ 当前目标
-$(K)/kernel: $(OBJS) $(K)/kernel.ld                           # 生成内核镜像kernel/kernel；依赖.o 和.ld
-  	$(LD) $(LDFLAGS) -T $(K)/kernel.ld -o $@ $(OBJS)                                      
-  	$(OBJDUMP) -S $@ > $(K)/kernel.asm    
 
+$(K)/kernel: $(OBJS) $(K)/kernel.ld
+	$(LD) $(LDFLAGS) -T $(K)/kernel.ld -o $@ $(OBJS)
+	$(OBJDUMP) -S $@ > $(K)/kernel.asm
 
-$(K)/%.o: $(K)/%.c                                            # 把 kernel/*.c 编译为 kernel/*.o
+$(K)/%.o: $(K)/%.c
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-
-$(K)/%.o: $(K)/%.S                                            # 把 kernel/*.S 编译为 kernel/*.o
+$(K)/%.o: $(K)/%.S
 	$(CC) $(CFLAGS) -c -o $@ $<
 
 
