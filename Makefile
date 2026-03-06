@@ -3,9 +3,9 @@
 K=kernel                                
 U=user
 
-OBJS = \                                
-  $(K)/entry.o \                        
-  $(K)/start.o \                       
+OBJS = \
+  $(K)/entry.o \
+  $(K)/start.o \
   $(K)/main.o       
 
 QEMU = qemu-system-riscv64                                    # 目标平台
