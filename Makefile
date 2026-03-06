@@ -4,9 +4,9 @@ K=kernel
 U=user
 
 OBJS = \
-  $(K)/entry.o \
-  $(K)/start.o \
-  $(K)/main.o       
+  	$(K)/entry.o \
+  	$(K)/start.o \
+  	$(K)/main.o       
 
 QEMU = qemu-system-riscv64                                    # 目标平台
 
@@ -42,8 +42,8 @@ LDFLAGS = -z max-page-size=4096                               # 告诉链接器�
 # 特殊符号 ：
 # $@ 当前目标
 $(K)/kernel: $(OBJS) $(K)/kernel.ld                           # 生成内核镜像kernel/kernel；依赖.o 和.ld
-  $(LD) $(LDFLAGS) -T $(K)/kernel.ld -o $@ $(OBJS)                                      
-	$(OBJDUMP) -S $@ > $(K)/kernel.asm    
+  	$(LD) $(LDFLAGS) -T $(K)/kernel.ld -o $@ $(OBJS)                                      
+  	$(OBJDUMP) -S $@ > $(K)/kernel.asm    
 
 
 $(K)/%.o: $(K)/%.c                                            # 把 kernel/*.c 编译为 kernel/*.o
