@@ -10,10 +10,10 @@ OBJS = \
 
 QEMU = qemu-system-riscv64                                    # 目标平台
 
-TOOLPREFLIX = riscv64-unkown-elf-                             # 交叉编译工具前缀
-CC=$(TOOLPREFLIX)gcc                                           # C 编译器
-LD=$(TOOLPREFLIX)ld                                            # 链接器
-OBJDUMP=$(TOOLPREFLIX)objdump                                  # 反汇编工具
+TOOLPREFIX = riscv64-unknown-elf-                             # 交叉编译工具前缀
+CC=$(TOOLPREFIX)gcc                                           # C 编译器
+LD=$(TOOLPREFIX)ld                                            # 链接器
+OBJDUMP=$(TOOLPREFIX)objdump                                  # 反汇编工具
 
 CFLAGS = -Wall -Werror -O -ggdb -MD                           # 编译选项：
                                                               # -Wall: 打开常见警告
