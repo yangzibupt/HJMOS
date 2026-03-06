@@ -66,8 +66,10 @@ QEMUOPTS = -machine virt -bios none -kernel $(K)/kernel -m 128M -nographic -smp 
                                                               # -smp 1: 1 个 CPU 核
 
 ############# 定义makefile指令 #############
+
+.PHONY: all qemu clean
+all: qemu
 qemu: $(K)/kernel                                             # 执行make qemu时运行    
 	$(QEMU) $(QEMUOPTS)
-
 clean:                                                        # 清理构建产物
 	rm -f $(K)/*.o $(K)/*.d $(K)/kernel $(K)/kernel.asm
