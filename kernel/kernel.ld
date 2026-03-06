@@ -4,19 +4,18 @@
 OUTPUT_ARCH("riscv")
 ENTRY(_entry) /*入口为_entry*/
 
-SECTIONS
-{
-. = 0x80000000;/*起始地址*/
-.text : {
-(.text .text.)/*合并text段，后续略*/
-}
-.rodata : {
-(.rodata .rodata.)
-}
-.data : {
-(.data .data.)
-}
-.bss : {
-(.bss .bss.)
-}
+SECTIONS{
+    . = 0x80000000;/*起始地址*/
+    .text : {
+        *(.text .text.)/*合并text段，后续略*/
+    }
+    .rodata : {
+        *(.rodata .rodata.)
+    }
+    .data : {
+        *(.data .data.)
+    }
+    .bss : {
+        *(.bss .bss.)
+    }
 }
