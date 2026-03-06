@@ -1,7 +1,8 @@
--include kernel/*.d
 ############# Makefile定义常熟部分 #############
 K=kernel                                
 U=user
+
+-include $(K)/*.d
 
 OBJS = \
   	$(K)/entry.o \
