@@ -5,6 +5,8 @@
 extern int printf(const char *fmt, ...);
 
 void main(void){
-    printf("这是孔令的printf\n");
+    int32_t a=1;
+
+    printf("这是孔令的%d的%c\n",a,"printf");
     while(1){}
 }
