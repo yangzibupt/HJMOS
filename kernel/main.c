@@ -11,5 +11,6 @@ static void puts(const char *s){
 }
 void main(void){
     puts("hello world!\n你好世界\n");
+    puts("111");
     while(1){}
 }
