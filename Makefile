@@ -5,10 +5,12 @@ U := user
 
 -include $(K)/*.d
 
+# 新增kernel/printf.o到编译列表
 OBJS := \
 	$(K)/entry.o \
 	$(K)/start.o \
-	$(K)/main.o
+	$(K)/main.o \
+	$(K)/printf.o  # 新增printf.o
 
 QEMU := qemu-system-riscv64
 
@@ -17,7 +19,8 @@ CC := $(TOOLPREFIX)gcc
 LD := $(TOOLPREFIX)ld
 OBJDUMP := $(TOOLPREFIX)objdump
 
-CFLAGS := -Wall -Werror -O -ggdb -MD
+# 新增 -fno-builtin 屏蔽标准库内置函数（解决putc/puts/printf重名警告）
+CFLAGS := -Wall -Werror -O -ggdb -MD -fno-builtin
 CFLAGS += -march=rv64gc -mabi=lp64
 CFLAGS += -mcmodel=medany
 CFLAGS += -ffreestanding -fno-common -nostdlib -nostartfiles
