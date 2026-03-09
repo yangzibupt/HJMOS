@@ -1,6 +1,7 @@
 #include <stdarg.h>
 #include <stdint.h>
 #include "uart.h"
+#include "types.h"
 
 static void myput(char c, char **pp) {
     **pp = c;
