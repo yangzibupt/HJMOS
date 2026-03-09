@@ -8,7 +8,7 @@
 #define UART0 0x10000000L //QEMU virt中负责字符串输出的uart基地址
 extern int myprintf(char *fmt,...);
 spinlock_t lk;
-int32 inited;
+volatile int32 inited = 0;
 
 void main(void){
     if(r_mhartid()==0){
