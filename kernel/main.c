@@ -12,8 +12,8 @@ volatile int32 inited = 0;
 void main(void){
     if(r_mhartid()==0){//boot hart需要初始化的
         init_uart();
-
         __sync_synchronize();
+        inited=1;
     }else{
         while(inited==0){}
         __sync_synchronize();
