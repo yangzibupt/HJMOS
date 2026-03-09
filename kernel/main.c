@@ -6,7 +6,7 @@
 #include"uart.h"
 
 
-
+extern void test();
 volatile int32 inited = 0;
 
 void main(void){
