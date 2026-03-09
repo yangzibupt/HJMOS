@@ -8,6 +8,7 @@ static inline uint64 r_mhartid(void){
     return x;
 }
 spinlock_t lk;
+static volatile int lock_inited = 0;
 static void putc(char c){//尽量用static定义这种非递归函数
     *(volatile uint8*)UART0 = c;//volatile 告诉编译器编译为真实地址，不能优化
 }
