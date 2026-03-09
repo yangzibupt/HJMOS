@@ -1,5 +1,6 @@
 //内核逻辑层入口，目前先测试打印能力
 #include"types.h"
+#include "spinlock.h"
 #define UART0 0x10000000L //QEMU virt中负责字符串输出的uart基地址
 
 static void putc(char c){//尽量用static定义这种非递归函数
