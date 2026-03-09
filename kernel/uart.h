@@ -6,7 +6,7 @@
 
 #define UART0 0x10000000L //QEMU virt中负责字符串输出的uart基地址
 
-#define UART_REG(reg) ((volatile uint8_t *)(UART0 + reg))
+#define UART_REG(reg) ((volatile int8 *)(UART0 + reg))
 
 #define RHR 0	// 接收保持寄存器（读模式）
 #define THR 0	// 发送保持寄存器（写模式）
