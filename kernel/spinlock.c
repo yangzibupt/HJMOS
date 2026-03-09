@@ -1,7 +1,7 @@
 #include "spinlock.h"
 
 void init_lock(spinlock_t* lk){
-    lk->locked=1;
+    lk->locked=0;
     __sync_synchronize();                              
 }
 
