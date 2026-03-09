@@ -9,7 +9,7 @@ OBJS := \
 	$(K)/entry.o \
 	$(K)/start.o \
 	$(K)/main.o  \
-	$(K)/spin.o
+	$(K)/spinlock.o
 
 QEMU := qemu-system-riscv64
 

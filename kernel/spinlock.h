@@ -5,6 +5,6 @@
 
 typedef struct{
     volatile uint32 locked;
-};
+}spinlock_t;
 
 #endif
