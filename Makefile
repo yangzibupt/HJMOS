@@ -10,7 +10,8 @@ OBJS := \
 	$(K)/start.o \
 	$(K)/main.o  \
 	$(K)/spinlock.o \
-	$(K)/myprintf.o
+	$(K)/myprintf.o \
+	$(K)/uart.o
 
 QEMU := qemu-system-riscv64
 
