@@ -19,7 +19,7 @@ void init_uart(){
      */
     lcr = 0;
 	uart_write_reg(LCR, lcr | 3);
-    init_lock(uart_lock);
+    init_lock(&uart_lock);
 }
 
 void sys_uart_putc(int8 c){
@@ -32,9 +32,9 @@ void sys_uart_puts(int8* s){
     }
 }
 void uart_puts(int8* s){
-    acquire_lock(uart_lock);
+    acquire_lock(&uart_lock);
     while(*s){
         sys_uart_putc(*s++);
     }
-    release_lock(uart_lock);
+    release_lock(&uart_lock);
 }
