@@ -5,7 +5,7 @@ void init_uart(){
     //关闭中断
     uart_write_reg(IER, 0x00);  
     //设置波特率
-    uint8 lcr = uart_read_reg(LCR);
+    int8 lcr = uart_read_reg(LCR);
 	uart_write_reg(LCR, lcr | (1 << 7));
 	uart_write_reg(DLL, 0x03);
 	uart_write_reg(DLM, 0x00);
@@ -22,16 +22,16 @@ void init_uart(){
     init_lock(uart_lock);
 }
 
-void sys_uart_putc(uint8 c){
+void sys_uart_putc(int8 c){
     while ((uart_read_reg(LSR) & LSR_TX_IDLE) == 0){}
 	uart_write_reg(THR, c);
 }
-void sys_uart_puts(uint8* s){
+void sys_uart_puts(int8* s){
     while(*s){
         sys_uart_putc(*s++);
     }
 }
-void uart_puts(uint8* s){
+void uart_puts(int8* s){
     acquire_lock(uart_lock);
     while(*s){
         sys_uart_putc(*s++);
