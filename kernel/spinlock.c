@@ -1,6 +1,8 @@
 #include "spinlock.h"
+
 void init_lock(spinlock_t* lk){
-    lk->locked = 0;
+    lk->locked=1;
+    __sync_synchronize();                              
 }
 
 void acquire_lock(spinlock_t* lk){
