@@ -1,3 +1,8 @@
+/*
+init_lock(spinlock_t* lk);      堆lk初始化
+acquire_lock(spinlock_t* lk);   获取锁
+release_lock(spinlock_t* lk);   释放锁
+*/
 #ifndef SPIN_H
 #define SPIN_H
 
