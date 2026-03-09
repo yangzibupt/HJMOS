@@ -17,7 +17,7 @@ static void puts(const char *s){
 void main(void){
     
     if(r_mhartid() == 0){
-        init_lock(&uart_lock);                 // 只初始化一次
+        init_lock(&lk);                 // 只初始化一次
         __sync_synchronize();                  // 内存屏障
         lock_inited = 1;                       // 发布初始化完成
     } else {
