@@ -13,7 +13,8 @@ _entry:
     add sp, sp, t1
     call start 
          
-spin:                   
+spin:    
+    wfi               
     j spin
 
 .section .bss           
