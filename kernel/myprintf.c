@@ -77,7 +77,7 @@ int myprintf(const char *fmt, ...) {
     }
 
     *p = '\0';      
-    uart_puts(*buffer);
+    uart_puts(buffer);
 
     va_end(args);
     return 0;
