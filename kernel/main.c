@@ -1,15 +1,26 @@
 //内核逻辑层入口，目前先测试打印能力
-#include<stdint.h>
+#include"types.h"
+#include "spinlock.h"
+#include "riscv.h"
+#include<stdarg.h>
+#include"uart.h"
 
-#define UART0 0x10000000L //QEMU virt中负责字符串输出的uart基地址
 
-static void putc(char c){//尽量用static定义这种非递归函数
-    *(volatile uint8_t*)UART0 = c;//volatile 告诉编译器编译为真实地址，不能优化
-}
-static void puts(const char *s){
-    while(*s) putc(*s++);
-}
+extern void test();
+volatile int32 inited = 0;
+
 void main(void){
-    puts("hello world!\n你好世界\n");
+    
+    if(r_mhartid()==0){//boot hart需要初始化的
+        init_uart();
+        __sync_synchronize();
+        inited=1;
+    }else{
+        while(inited==0){}
+        __sync_synchronize();
+
+    }
+    test();
     while(1){}
+    
 }
