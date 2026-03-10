@@ -8,21 +8,22 @@ static void myput(char c, char **pp) {
     (*pp)++;
 }
 
-static void printint(int d, char **pp) {
-    if (d < 0) {
+static void printint(int d, char **pp, const char * const end) {
+    if (d < 0 && *pp<end) {//这里加的检测好像有点多余
         myput('-', pp);
         // 简化处理，先不处理 INT_MIN 极端值
         d = -d;
     }
     if (d / 10) {
-        printint(d / 10, pp);
+        printint(d / 10, pp, end);
     }
-    myput((char)('0' + (d % 10)), pp);
+    if(*pp<end) //添加检测：不允许超过边界
+        myput((char)('0' + (d % 10)), pp);
 }
 
-static void printchars(const char *s, char **pp) {
+static void printchars(const char *s, char **pp, const char * const end) {
     if (s == 0) s = "(null)";
-    while (*s) {
+    while (*s && *pp<end ) {
         myput(*s++, pp);
     }
 }
@@ -51,12 +52,12 @@ int myprintf(const char *fmt, ...) {
         switch (fmt[i]) {
             case 'd': {
                 int d = va_arg(args, int);
-                printint(d, &p);
+                printint(d, &p, end);
                 break;
             }
             case 's': {
                 const char *s = va_arg(args, const char *);
-                printchars(s, &p);
+                printchars(s, &p,end);
                 break;
             }
             case 'c': {
