@@ -6,7 +6,7 @@
 
 #define UART0 0x10000000L //QEMU virt中负责字符串输出的uart基地址
 
-#define UART_REG(reg) ((volatile int8 *)(UART0 + reg))
+#define UART_REG(reg) ((volatile int8 *)(UART0 + reg)) //计算寄存器地址，结果：指向 UART 寄存器地址的 volatile 指针
 
 #define RHR 0	// 接收保持寄存器（读模式）
 #define THR 0	// 发送保持寄存器（写模式）
@@ -21,11 +21,11 @@
 #define MSR 6	// 调制解调器状态寄存器
 #define SPR 7	// 暂存寄存器（ScratchPad）
 
-#define LSR_RX_READY (1 << 0)
-#define LSR_TX_IDLE  (1 << 5)
+#define LSR_RX_READY (1 << 0) //数据就绪（有数据可读）
+#define LSR_TX_IDLE  (1 << 5) //发送保持寄存器空（可发送）
 
-#define uart_read_reg(reg) (*(UART_REG(reg)))
-#define uart_write_reg(reg, v) (*(UART_REG(reg)) = (v))
+#define uart_read_reg(reg) (*(UART_REG(reg))) //读取寄存器
+#define uart_write_reg(reg, v) (*(UART_REG(reg)) = (v)) //写入寄存器
 
 void init_uart();
 
