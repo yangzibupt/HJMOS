@@ -36,7 +36,8 @@ $(K)/%.o: $(K)/%.c
 $(K)/%.o: $(K)/%.S
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-QEMUOPTS := -machine virt -bios none -kernel $(K)/kernel -m 128M -nographic -smp 1
+CPUS ?= 4
+QEMUOPTS := -machine virt -bios none -kernel $(K)/kernel -m 128M -nographic -smp $(CPUS)
 
 .PHONY: all qemu clean
 all: qemu
