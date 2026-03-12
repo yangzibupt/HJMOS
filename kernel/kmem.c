@@ -17,6 +17,9 @@ static spinlock_t list_lock;
 //初始化内存并分页，用链表管理内存页
 void init_kmem(void){
     init_lock(&list_lock);
+    acquire_lock(&list_lock);
+    sys_uart_puts("1\n");
+    release_lock(&list_lock);
     uint64 pa=PGROUNDUP((uint64)END);
     uint64 end_pa=PGROUNDDOWN((uint64)PHYSTOP);
     for(;pa + PGSIZE<=end_pa;pa+=PGSIZE){
@@ -31,10 +34,7 @@ void kmem_free(uint64 pa){
         while(1){}
     }
     struct list* node = (struct list*) memset((void*)pa, PATTERN, PGSIZE);
-    sys_uart_puts("1\n");
-    myprintf("---%d\n",list_lock.locked);
     acquire_lock(&list_lock);
-    sys_uart_puts("2\n");
     node->next = kmem_head;
     kmem_head = node;
     release_lock(&list_lock);
