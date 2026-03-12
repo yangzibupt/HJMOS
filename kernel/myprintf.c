@@ -1,6 +1,4 @@
-#include <stdarg.h>
-#include "uart.h"
-#include "types.h"
+#include"myprintf.h"
 
 static void myput(char c, char **pp, char *end) {
     if (*pp < end) {
@@ -103,6 +101,8 @@ static void print_str(const char *s, char **pp, char *end) {
     }
 }
 
+
+//printf 早期版
 int myprintf(const char *fmt, ...) {
     va_list args;
     va_start(args, fmt);

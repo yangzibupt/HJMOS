@@ -13,13 +13,13 @@
 #define PATTERN 0xcc
 #include "types.h"
 
-
+//设置satp寄存器，是否开启页表
 static inline void 
 w_satp(uint64 x)
 {
   asm volatile("csrw satp, %0" : : "r" (x));
 }
-
+//返回当前hart id
 static inline uint64 r_mhartid(void){
     uint64 x;
     asm volatile("csrr %0, mhartid" : "=r"(x));
