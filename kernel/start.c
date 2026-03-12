@@ -7,6 +7,7 @@
 extern void main(void);
 
 void start(void){
+    w_satp(0);
     main();
     while(1){}
 }

@@ -14,6 +14,11 @@
 #include "types.h"
 
 
+static inline void 
+w_satp(uint64 x)
+{
+  asm volatile("csrw satp, %0" : : "r" (x));
+}
 
 static inline uint64 r_mhartid(void){
     uint64 x;

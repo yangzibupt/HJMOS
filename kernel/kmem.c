@@ -33,8 +33,8 @@ void kmem_free(uint64 pa){
         sys_uart_puts("kmem_free");
         while(1){}
     }
-    // struct list* node = (struct list*) memset((void*)pa, PATTERN, PGSIZE);
-    struct list* node = (struct list*)pa;
+    struct list* node = (struct list*) memset((void*)pa, PATTERN, PGSIZE);
+    // struct list* node = (struct list*)pa;
     sys_uart_puts("2\n");
     acquire_lock(&list_lock);
     sys_uart_puts("3\n");
