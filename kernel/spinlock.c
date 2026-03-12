@@ -6,7 +6,8 @@ void init_lock(spinlock_t* lk){
 }
 
 void acquire_lock(spinlock_t* lk){
-    myprintf("%d %d\n",lk->locked,&lk->locked);
+    
+    myprintf("111\n");
     while(__sync_lock_test_and_set(&lk->locked,1)!=0){}
     __sync_synchronize();
     
