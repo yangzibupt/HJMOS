@@ -14,8 +14,8 @@ static spinlock_t list_lock;
 //初始化内存并分页，用链表管理内存页
 void init_kmem(void){
     init_lock(&list_lock);
-    uint64 pa=(uint64)PGROUNDUP(END);
-    uint64 end_pa=(uint64)PGROUNDDOWN(PHYSTOP);
+    uint64 pa=PGROUNDUP((uint64)END);
+    uint64 end_pa=PGROUNDDOWN((uint64)PHYSTOP);
     for(;pa<=end_pa;pa+=PGSIZE){
         kmem_free(pa);
     }
