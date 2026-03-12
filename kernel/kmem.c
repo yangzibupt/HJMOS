@@ -20,7 +20,7 @@ void init_kmem(void){
     uint64 pa=PGROUNDUP((uint64)END);
     uint64 end_pa=PGROUNDDOWN((uint64)PHYSTOP);
     for(;pa<=end_pa;pa+=PGSIZE){
-        sys_uart_puts("!\n");
+        myprintf("%d\n",pa);
         kmem_free(pa);
     }
 }
@@ -28,13 +28,11 @@ void init_kmem(void){
 //内存页释放后会用PATTERN（0xCC）覆写
 void kmem_free(uint64 pa){
     if((pa%PGSIZE!=0)||(pa<(uint64)END)||(pa>PHYSTOP)){
-        uart_puts("kmem_free");
+        sys_uart_puts("kmem_free");
         while(1){}
     }
     struct list* node = (struct list*) memset((void*)pa, PATTERN, PGSIZE);
-    sys_uart_puts("111!\n");
     acquire_lock(&list_lock);
-    sys_uart_puts("222!\n");
     node->next = kmem_head;
     kmem_head = node;
     release_lock(&list_lock);
