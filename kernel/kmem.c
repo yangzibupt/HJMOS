@@ -17,6 +17,7 @@ void init_kmem(void){
     uint64 pa=PGROUNDUP((uint64)END);
     uint64 end_pa=PGROUNDDOWN((uint64)PHYSTOP);
     for(;pa<=end_pa;pa+=PGSIZE){
+        sys_uart_puts("!\n");
         kmem_free(pa);
     }
 }
