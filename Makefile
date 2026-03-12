@@ -12,6 +12,8 @@ OBJS := \
 	$(K)/spinlock.o \
 	$(K)/myprintf.o \
 	$(K)/uart.o		\
+	$(K)/string.o		\
+	$(K)/kmem.o		\
 	$(K)/test.o
 
 QEMU := qemu-system-riscv64

@@ -18,4 +18,5 @@ SECTIONS{
     .bss : {
         *(.bss .bss.)
     }
+    PROVIDE(END = .);
 }
