@@ -5,7 +5,10 @@ void init_lock(spinlock_t* lk){
 }
 
 void acquire_lock(spinlock_t* lk){
-    while(__sync_lock_test_and_set(&lk->locked,1)!=0){}
+    while (lk->locked) {
+        // busy wait
+    }
+    // while(__sync_lock_test_and_set(&lk->locked,1)!=0){}
     __sync_synchronize();
     
 }
