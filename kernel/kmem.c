@@ -24,8 +24,6 @@ void init_kmem(void){
     uint64 pa=PGROUNDUP((uint64)END);
     uint64 end_pa=PGROUNDDOWN((uint64)PHYSTOP);
     for(;pa + PGSIZE<=end_pa;pa+=PGSIZE){
-        myprintf("pa = %p\n", (void*)pa);
-
         kmem_free(pa);
     }
 }
