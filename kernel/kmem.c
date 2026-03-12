@@ -2,6 +2,9 @@
 
 //在kernel.ld定义
 //这种写法的意思是告诉编译器有END这个位置，但不为END分配空间
+
+extern int myprintf(char *fmt,...);
+
 extern char END[];
 
 struct list{
@@ -29,7 +32,9 @@ void kmem_free(uint64 pa){
         while(1){}
     }
     struct list* node = (struct list*) memset((void*)pa, PATTERN, PGSIZE);
+    sys_uart_puts("111!\n");
     acquire_lock(&list_lock);
+    sys_uart_puts("222!\n");
     node->next = kmem_head;
     kmem_head = node;
     release_lock(&list_lock);
