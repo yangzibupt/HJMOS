@@ -17,3 +17,4 @@ void release_lock(spinlock_t* lk){
 }
 
 volatile int32 in_panic = 0;
+spinlock_t panic_lock;

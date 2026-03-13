@@ -101,6 +101,9 @@ static void print_str(const char *s, char **pp, char *end) {
 
 
 int myprintf(const char *fmt, ...) {
+    if(in_panic == 1){
+        return 0;
+    }
     va_list args;
     va_start(args, fmt);
 
@@ -172,11 +175,17 @@ int myprintf(const char *fmt, ...) {
 }
 
 void panic(const char *msg){
-    in_panic = 1;
-    if(r_mhartid() == 0){
-        myprintf("panic: %s\n", msg);
+    while(__sync_lock_test_and_set(&panic_lock.locked, 1) != 0){}
+    __sync_synchronize();
+    if(in_panic == 1){
+        while(1){}
     }
+    in_panic = 1;
+    __sync_synchronize();
+    acquire_lock(&uart_lock);
+    sys_uart_puts((int8*)"panic: ");
+    sys_uart_puts((int8*)msg);
+    sys_uart_puts((int8*)"\n");
+    release_lock(&uart_lock);
     while(1){}
 }
-
-//cd /mnt/e/hjmos/hjmos-master/hjmos-maste

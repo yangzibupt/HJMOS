@@ -18,5 +18,6 @@ void acquire_lock(spinlock_t* lk);
 void release_lock(spinlock_t* lk);
 
 extern volatile int32 in_panic;
+extern spinlock_t panic_lock;
 
 #endif
