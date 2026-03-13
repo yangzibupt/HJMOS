@@ -1,6 +1,18 @@
 #ifndef VMEM_H
 #define VMEM_H
 
+#include"types.h"
+#include"riscv.h"
+#include"spinlock.h"
+#include"myprintf.h"
+#include"string.h"
+#include"kmem.h"
+
+void init_vmem(void);
+void turn_on_page(void);
+
+int init_pte(pagetabe_t pagetable,uint64 va,uint64 pa,int32 perm);
+void init_range_pte(pagetable_t pagetable,uint64 va,uint64 pa,uint64 size,int perm);
 
 
 #endif

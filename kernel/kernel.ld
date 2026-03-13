@@ -3,6 +3,7 @@ SECTIONS {
 
   .text : {
     *(.text .text.*)
+    PROVIDE(ETEXT = .);
   }
 
   .rodata : {
