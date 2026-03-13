@@ -9,10 +9,16 @@ U := user
 OBJS := \
 	$(K)/entry.o \
 	$(K)/start.o \
-	$(K)/main.o \
-	$(K)/printf.o  # 新增printf.o
+	$(K)/main.o  \
+	$(K)/spinlock.o \
+	$(K)/myprintf.o \
+	$(K)/uart.o		\
+	$(K)/test.o
 
 QEMU := qemu-system-riscv64
+
+CPUS ?= 8
+QEMUOPTS := -machine virt -bios none -kernel $(K)/kernel -m 128M -nographic -smp $(CPUS)
 
 TOOLPREFIX := riscv64-unknown-elf-
 CC := $(TOOLPREFIX)gcc
@@ -25,6 +31,7 @@ CFLAGS += -march=rv64gc -mabi=lp64
 CFLAGS += -mcmodel=medany
 CFLAGS += -ffreestanding -fno-common -nostdlib -nostartfiles
 CFLAGS += -fno-omit-frame-pointer -I.
+CFLAGS += -DNCPU=$(CPUS)
 
 LDFLAGS := -z max-page-size=4096
 
@@ -38,7 +45,7 @@ $(K)/%.o: $(K)/%.c
 $(K)/%.o: $(K)/%.S
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-QEMUOPTS := -machine virt -bios none -kernel $(K)/kernel -m 128M -nographic -smp 1
+
 
 .PHONY: all qemu clean
 all: qemu
