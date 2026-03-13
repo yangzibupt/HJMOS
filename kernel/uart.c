@@ -22,15 +22,20 @@ void init_uart(){
     init_lock(&uart_lock);
 }
 
+//输出字符，无自旋锁
 void sys_uart_putc(int8 c){
     while ((uart_read_reg(LSR) & LSR_TX_IDLE) == 0){}
 	uart_write_reg(THR, c);
 }
+
+//输出字符串，无自旋锁
 void sys_uart_puts(int8* s){
     while(*s){
         sys_uart_putc(*s++);
     }
 }
+
+//输出字符
 void uart_puts(int8* s){
     acquire_lock(&uart_lock);
     while(*s){
