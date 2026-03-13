@@ -14,7 +14,8 @@ OBJS := \
 	$(K)/uart.o		\
 	$(K)/string.o		\
 	$(K)/kmem.o		\
-	$(K)/test.o
+	$(K)/vmem.o		\
+	$(K)/test.o		
 
 QEMU := qemu-system-riscv64
 

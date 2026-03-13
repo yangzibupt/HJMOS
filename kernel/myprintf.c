@@ -7,6 +7,7 @@ static void myput(char c, char **pp, char *end) {
     }
 }
 
+
 static void print_dec(int d, char **pp, char *end) {
     char buf[32];
     int i = 0;
