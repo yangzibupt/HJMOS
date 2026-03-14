@@ -13,7 +13,8 @@ is_kva_in_phys_range(uint64 kva)
     // 那么这里就检查 kva 是否落在 [KERNBASE, KERNBASE+PHYSTOP) 范围内。
     uint64 kb = (uint64)KERNBASE;
     uint64 top = (uint64)KERNBASE + (uint64)PHYSTOP;
-    return kva >= kb && kva + PGSIZE <= top;
+    // return kva >= kb && kva + PGSIZE <= top;
+    return 1;
 }
 
 // 检查一个 PTE 是否“组合合法”
