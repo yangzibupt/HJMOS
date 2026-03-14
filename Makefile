@@ -20,9 +20,9 @@ OBJS := \
 QEMU := qemu-system-riscv64
 
 CPUS ?= 8
-# QEMUOPTS := -machine virt -bios none -kernel $(K)/kernel -m 128M -nographic -smp $(CPUS)
+QEMUOPTS := -machine virt -bios none -kernel $(K)/kernel -m 128M -nographic -smp $(CPUS)
 
-QEMUOPTS := -machine virt -bios none -kernel kernel/kernel -m 128M -nographic -smp 8 -s -S -d int,guest_errors -D qemu.log
+# QEMUOPTS := -machine virt -bios none -kernel kernel/kernel -m 128M -nographic -smp 8 -s -S -d int,guest_errors -D qemu.log
 TOOLPREFIX := riscv64-unknown-elf-
 CC := $(TOOLPREFIX)gcc
 LD := $(TOOLPREFIX)ld

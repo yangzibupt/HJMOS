@@ -56,3 +56,8 @@ void test(){
     print_pte(*pte_p);
     debug_print_state();
 }
+/*
+gdb-multiarch kernel/kernel
+(gdb) set architecture riscv:rv64
+(gdb) target remote localhost:1234
+*/

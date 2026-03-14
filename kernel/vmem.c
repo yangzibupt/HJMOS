@@ -4,6 +4,147 @@
 extern char ETEXT[];
 
 
+extern char KERNBASE[];
+extern char PHYSTOP[];
+
+static int
+is_kva_in_phys_range(uint64 kva)
+{
+    // 如果你的 PTE2PA 返回的是“内核虚拟地址 = KERNBASE + 物理地址”，
+    // 那么这里就检查 kva 是否落在 [KERNBASE, KERNBASE+PHYSTOP) 范围内。
+    uint64 kb = (uint64)KERNBASE;
+    uint64 top = (uint64)KERNBASE + (uint64)PHYSTOP;
+    return kva >= kb && kva + PGSIZE <= top;
+}
+
+// 检查一个 PTE 是否“组合合法”
+static int
+is_pte_flags_legal(pte_t pte)
+{
+    if ((pte & PTE_V) == 0) {
+        // 无效项，不再深究
+        return 1;
+    }
+
+    int r = (pte & PTE_R) != 0;
+    int w = (pte & PTE_W) != 0;
+    int x = (pte & PTE_X) != 0;
+
+    // R/W/X 都为 0：只能作为 non-leaf（下级页表指针）
+    if (!r && !w && !x) {
+        return 1;
+    }
+
+    // W=1 必须伴随 R=1
+    if (w && !r)
+        return 0;
+
+    // 其余组合（R/X/U/G/A/D 等）由上层策略决定，这里不限制
+    return 1;
+}
+
+// 递归检查一棵页表树：level=2 是根，level=0 是叶子
+static int
+check_pagetable_rec(pagetable_t pt, int level, int depth_limit)
+{
+    if (depth_limit <= 0)
+        return 0; // 防止循环引用页表导致无限递归
+
+    // pt 本身必须页对齐
+    if (((uint64)pt & (PGSIZE - 1)) != 0) {
+        myprintf("check_pagetable: pt %p not page aligned\n", pt);
+        return 0;
+    }
+
+    for (int i = 0; i < 512; i++) {
+        pte_t pte = pt[i];
+
+        if ((pte & PTE_V) == 0) {
+            continue; // 无效项，跳过
+        }
+
+        if (!is_pte_flags_legal(pte)) {
+            myprintf("check_pagetable: illegal flags in PTE %d at level %d: %p\n",
+                     i, level, pte);
+            return 0;
+        }
+
+        uint64 child = PTE2PA(pte);   // 这里假定返回“可解引用的 KVA”
+
+        if (level > 0) {
+            // 非叶子页表：如果 R/W/X 都为 0，应该指向下一层页表
+            int r = (pte & PTE_R) != 0;
+            int w = (pte & PTE_W) != 0;
+            int x = (pte & PTE_X) != 0;
+
+            if (!r && !w && !x) {
+                // 指向下一层页表
+                if ((child & (PGSIZE - 1)) != 0) {
+                    myprintf("check_pagetable: child pt not aligned, pte %p, child %p\n",
+                             pte, child);
+                    return 0;
+                }
+                if (!is_kva_in_phys_range(child)) {
+                    myprintf("check_pagetable: child pt out of phys range, child %p\n",
+                             child);
+                    return 0;
+                }
+                // 递归检查下一层
+                if (!check_pagetable_rec((pagetable_t)child, level - 1, depth_limit - 1))
+                    return 0;
+            } else {
+                // 在高层出现叶子映射（大页），在你自己的实现中是否允许？
+                // 如果你目前只实现 4KB 页，可以禁止它：
+                myprintf("check_pagetable: unexpected leaf at level %d: pte %p\n",
+                         level, pte);
+                return 0;
+            }
+        } else {
+            // level == 0：叶子 PTE，child 是映射到的物理页（以 KVA 表示）
+            if ((child & (PGSIZE - 1)) != 0) {
+                myprintf("check_pagetable: leaf pa not aligned, pte %p, pa %p\n",
+                         pte, child);
+                return 0;
+            }
+            if (!is_kva_in_phys_range(child)) {
+                myprintf("check_pagetable: leaf pa out of phys range: %p\n", child);
+                return 0;
+            }
+        }
+    }
+
+    return 1;
+}
+
+// 对外导出的检查函数：true 表示大致合法
+int
+check_kl_pgtbl(void)
+{
+    if (kl_pgtbl == 0) {
+        myprintf("check_kl_pgtbl: kl_pgtbl is NULL\n");
+        return 0;
+    }
+    if (((uint64)kl_pgtbl & (PGSIZE - 1)) != 0) {
+        myprintf("check_kl_pgtbl: kl_pgtbl %p not page aligned\n", kl_pgtbl);
+        return 0;
+    }
+
+    // 根页表要落在合法的物理映射范围里
+    if (!is_kva_in_phys_range((uint64)kl_pgtbl)) {
+        myprintf("check_kl_pgtbl: kl_pgtbl %p not in phys range\n", kl_pgtbl);
+        return 0;
+    }
+
+    // Sv39：3 级页表，根是 level=2
+    if (!check_pagetable_rec(kl_pgtbl, 2, 10)) {
+        myprintf("check_kl_pgtbl: recursive check failed\n");
+        return 0;
+    }
+
+    myprintf("check_kl_pgtbl: pagetable seems structurally OK\n");
+    return 1;
+}
+
 pagetable_t kl_pgtbl;
 
 //初始化虚拟地址配置
@@ -54,8 +195,11 @@ void init_range_pte(pagetable_t pagetable,uint64 va,uint64 pa,uint64 size,int pe
 
 //启用页表
 void turn_on_page(void){
+    if (!check_kl_pgtbl()) {
+        myprintf("turn_on_page: kl_pgtbl invalid, stop\n");
+        while(1) { }
+    }
     w_satp(MAKE_SATP(kl_pgtbl));
-    // w_satp((uint64)kl_pgtbl);
     sfence_vma();
 }
 
