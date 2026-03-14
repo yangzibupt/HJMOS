@@ -6,6 +6,7 @@
 #include"uart.h"
 #include"kmem.h"
 #include"vmem.h"
+#include"myprintf.h"
 
 extern void test();
 volatile int32 inited = 0;
@@ -14,20 +15,23 @@ void main(void){
 
     if(r_mhartid()==0){//boot hart需要初始化的
         init_uart();
-        sys_uart_puts("uart初始化完成---\n");
+        sys_uart_puts("---uart串口初始化完成    ---\n");
         init_kmem();
-        sys_uart_puts("kmem初始化完成---\n");
+        sys_uart_puts("---分页初始化完成        ---\n");
         init_vmem();
+        sys_uart_puts("---页表初始化完成        ---\n");
         turn_on_page();
+        myprintf("hart:%d 已启用页表映射\n");
         __sync_synchronize();
         inited=1;
     }else{
         while(inited==0){}
         turn_on_page();
+        myprintf("hart:%d 已启用页表映射\n");
         __sync_synchronize();
 
     }
-    test();
+    myprintf("系统启动完毕\n");
     while(1){}
     
 }
