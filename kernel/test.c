@@ -2,7 +2,7 @@
 #include"kmem.h"
 #include"string.h"
 #include"vmem.h"
-#include"myprintf"
+#include"myprintf.h"
 #include"riscv.h"
 void print_pte(pte_t pte) {
     myprintf("PTE: 0x%lx\n", pte);
