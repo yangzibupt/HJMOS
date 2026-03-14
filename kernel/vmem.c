@@ -75,7 +75,7 @@ pte_t* find_pte(pagetable_t pagetable,uint64 va){
 
 void printwalk(pagetable_t pagetable,int dep){
   if(dep>3) return;
-  for(int i = 0; i < 512; i++){
+  for(int i = 0; i < 7; i++){
     pte_t pte = pagetable[i];
     if((pte & PTE_V) && (pte & (PTE_R|PTE_W|PTE_X)) == 0){
       // this PTE points to a lower-level page table.
