@@ -15,7 +15,8 @@ void start(void){
 
     // 设置 mepc 为 main 的地址
     w_mepc((uint64)main);
-
+    w_pmpaddr0(0x3fffffffffffffull);
+    w_pmpcfg0(0xf);
     // 切换到 S 模式
     asm volatile("mret");
     while(1){}
