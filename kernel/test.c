@@ -19,10 +19,13 @@ void print_pte(pte_t pte) {
 }
 
 void debug_print_state(void){
+    sys_uart_putc('1');
     uint64 satp = r_satp();
+    sys_uart_putc('2');
     uint64 mstatus = r_mstatus();
+    sys_uart_putc('3');
     uint64 sstatus = r_sstatus();
-
+    sys_uart_putc('4');
     myprintf("satp    = 0x%lx\n", satp);
     myprintf("mstatus = 0x%lx\n", mstatus);
     myprintf("sstatus = 0x%lx\n", sstatus);
