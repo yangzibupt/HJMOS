@@ -20,4 +20,7 @@ void init_range_pte(pagetable_t pagetable,uint64 va,uint64 pa,uint64 size,int pe
 pte_t* find_pte(pagetable_t pagetable,uint64 va);
 
 void vmprint(pagetable_t pagetable);
+
+pte_t *
+walk(pagetable_t pagetable, uint64 va);
 #endif
