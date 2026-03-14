@@ -50,8 +50,7 @@ static inline uint64 r_mhartid(void){
 }
 
 //清空TLB缓存
-static inline void
-sfence_vma()
+static inline void sfence_vma()
 {
   asm volatile("sfence.vma zero, zero");
 }
@@ -74,6 +73,15 @@ static inline uint64 r_sstatus(void) {
     return x;
 }
 
+static inline void w_mstatus(uint64 x)
+{
+  asm volatile("csrw mstatus, %0" : : "r" (x));
+}
+
+static inline void w_mepc(uint64 x)
+{
+  asm volatile("csrw mepc, %0" : : "r" (x));
+}
 typedef uint64* pagetable_t;
 typedef uint64 pte_t;
 

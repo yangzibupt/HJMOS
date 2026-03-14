@@ -8,6 +8,15 @@ extern void main(void);
 
 void start(void){
     w_satp(0);
-    main();
+    uint64 mstatus = r_mstatus();
+    mstatus &= ~((uint64)3 << 11);   // 清 MPP
+    mstatus |=  (uint64)1 << 11;     // MPP = S (01)
+    w_mstatus(mstatus);
+
+    // 设置 mepc 为 main 的地址
+    w_mepc((uint64)main);
+
+    // 切换到 S 模式
+    asm volatile("mret");
     while(1){}
 }
