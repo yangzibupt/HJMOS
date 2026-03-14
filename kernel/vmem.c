@@ -65,9 +65,9 @@ pte_t* find_pte(pagetable_t pagetable,uint64 va){
             myprintf("page_table error\n");
             while(1){}
         }
-        if(*pte_p | PTE_V == 0)
+        if((*pte_p & PTE_V) == 0)
             return 0;
         pagetable=(pagetable_t)PTE2PA(*pte_p);
     }
-    return pagetable[PX(0,va)];
+    return &pagetable[PX(0,va)];
 }

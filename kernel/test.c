@@ -3,6 +3,7 @@
 #include"string.h"
 #include"vmem.h"
 #include"myprintf"
+#include"riscv.h"
 void print_pte(pte_t pte) {
     myprintf("PTE: 0x%lx\n", pte);
     myprintf("  V=%ld R=%ld W=%ld X=%ld U=%ld G=%ld A=%ld D=%ld\n",
