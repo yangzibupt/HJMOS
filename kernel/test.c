@@ -22,20 +22,20 @@ void print_pte(pte_t pte) {
 void test(){
     char* va=(char*)kmem_alloc();
     
-    pte_t *pte_p = find_pte(kl_pgtbl,va);
+    pte_t *pte_p = find_pte(kl_pgtbl,(uint64)va);
     print_pte(*pte_p);
     va[0]='c';
     va[2]='c';
     myprintf("va[0]: ");
-    pte_p = find_pte(kl_pgtbl,va);
+    pte_p = find_pte(kl_pgtbl,(uint64)va);
     print_pte(*pte_t pte);
     myprintf("va[1]: ");
-    pte_p = find_pte(kl_pgtbl,va+1);
+    pte_p = find_pte(kl_pgtbl,(uint64)va+1);
     print_pte(*pte_t pte);
     myprintf("va[2]: ");
-    pte_p = find_pte(kl_pgtbl,va+2);
+    pte_p = find_pte(kl_pgtbl,(uint64)va+2);
     print_pte(*pte_t pte);
     myprintf("va[3]: ");
-    pte_p = find_pte(kl_pgtbl,va+3);
+    pte_p = find_pte(kl_pgtbl,(uint64)va+3);
     print_pte(*pte_t pte);
 }
