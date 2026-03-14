@@ -219,7 +219,7 @@ void printwalk(pagetable_t pagetable,int dep){
     pte_t pte = pagetable[i];
     if((pte & PTE_V) && (pte & (PTE_R|PTE_W|PTE_X)) == 0){
       // this PTE points to a lower-level page table.
-      if((uint64)PTE2PA(pte)==KERNBASE){
+      if((uint64)PTE2PA(pte)==0x8000002e){
         for(int j=1;j<dep;j++) myprintf(".. ");
         myprintf("..%d: pte %p pa %p\n",i,pte,PTE2PA(pte));
       }
@@ -227,7 +227,7 @@ void printwalk(pagetable_t pagetable,int dep){
       uint64 child = PTE2PA(pte);
       printwalk((pagetable_t)child,dep+1);
     } else if(pte & PTE_V){     
-      if((uint64)PTE2PA(pte)==KERNBASE){
+      if((uint64)PTE2PA(pte)==0x8000002e){
         for(int j=1;j<dep;j++) myprintf(".. ");
         myprintf("..%d: pte %p pa %p\n",i,pte,PTE2PA(pte));
       }
