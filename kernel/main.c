@@ -22,7 +22,9 @@ void main(void){
         turn_on_page();
         sys_uart_puts("turn_on_page");
         myprintf("hart:%d 已启用页表映射\n",r_tp());
+        sys_uart_putc('A');
         test();
+        sys_uart_putc('B');
         __sync_synchronize();
         inited=1;
     }else{
