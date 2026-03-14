@@ -44,13 +44,4 @@ void uart_puts(int8* s){
     release_lock(&uart_lock);
 }
 
-void debug_uart_va(pagetable_t pt) {
-    uint64 va = UART0;  // 你在 C 里用来访问 UART 的那个宏
-    pte_t *pte = find_pte(pt, va);
-    if (!pte) {
-        myprintf("no PTE for va=0x%lx (UART0 macro)\n", va);
-    } else {
-        myprintf("UART0 macro va=0x%lx -> pte=0x%lx pa=0x%lx\n",
-                 va, *pte, PTE2PA(*pte));
-    }
-}
+
