@@ -28,14 +28,14 @@ void test(){
     va[2]='c';
     myprintf("va[0]: ");
     pte_p = find_pte(kl_pgtbl,(uint64)va);
-    print_pte(*pte_t pte);
+    print_pte(*pte_p);
     myprintf("va[1]: ");
     pte_p = find_pte(kl_pgtbl,(uint64)va+1);
-    print_pte(*pte_t pte);
+    print_pte(*pte_p);
     myprintf("va[2]: ");
     pte_p = find_pte(kl_pgtbl,(uint64)va+2);
-    print_pte(*pte_t pte);
+    print_pte(*pte_p);
     myprintf("va[3]: ");
     pte_p = find_pte(kl_pgtbl,(uint64)va+3);
-    print_pte(*pte_t pte);
+    print_pte(*pte_p);
 }
