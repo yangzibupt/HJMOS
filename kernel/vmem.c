@@ -57,7 +57,7 @@ void turn_on_page(void){
     uint64 satp_val = MAKE_SATP(kl_pgtbl);
     myprintf(" satp=0x%lx, kl_pgtbl=0x%lx\n", satp_val, (uint64)kl_pgtbl);
     // w_satp(MAKE_SATP(kl_pgtbl));
-    w_satp(kl_pgtbl);
+    w_satp((uint64)kl_pgtbl);
     sys_uart_putc('1');
     sfence_vma();
     sys_uart_putc('2');
