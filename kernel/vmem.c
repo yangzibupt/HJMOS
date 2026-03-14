@@ -59,8 +59,9 @@ void turn_on_page(void){
     myprintf(" satp=0x%lx, kl_pgtbl=0x%lx\n", satp_val, (uint64)kl_pgtbl);
     w_satp(MAKE_SATP(kl_pgtbl));
     sys_uart_putc('2');
-    sfence_vma();
+    //sfence_vma();
     sys_uart_putc('3');
+    while(1) { }   // 死循环，不再访问其他东西
 }
 
 pte_t* find_pte(pagetable_t pagetable,uint64 va){
