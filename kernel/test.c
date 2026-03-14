@@ -27,7 +27,7 @@ void debug_print_state(void){
     uint64 sstatus = r_sstatus();
     sys_uart_putc('4');
     myprintf("satp    = 0x%lx\n", satp);
-    myprintf("mstatus = 0x%lx\n", mstatus);
+    // myprintf("mstatus = 0x%lx\n", mstatus);/
     myprintf("sstatus = 0x%lx\n", sstatus);
 }
 //在这里测试
