@@ -13,6 +13,9 @@ void start(void){
     mstatus |=  (uint64)1 << 11;     // MPP = S (01)
     w_mstatus(mstatus);
 
+    w_medeleg(0xffff);
+    w_mideleg(0xffff);
+    w_sie(r_sie() | SIE_SEIE | SIE_STIE | SIE_SSIE);
     // 设置 mepc 为 main 的地址
     w_mepc((uint64)main);
     w_pmpaddr0(0x3fffffffffffffull);
