@@ -28,7 +28,7 @@
 #define PXSHIFT(level)  (PGSHIFT+(9*(level))) //PTE需要左移的位数
 #define PX(level, va) ((((uint64) (va)) >> PXSHIFT(level)) & PXMASK) //虚拟地址该层的索引
 
-#define PATTERN 0xcc
+#define PATTERN 0
 
 #define SATP_SV39 (8L << 60)
 #define MAKE_SATP(pagetable) (SATP_SV39 | (((uint64)pagetable) >> 12))
