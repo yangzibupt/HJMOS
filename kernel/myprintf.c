@@ -121,9 +121,26 @@ int myprintf(const char *fmt, ...) {
         i++;
         char c = fmt[i];
         if (c == '\0') {
-            // 格式串以 '%' 结尾，原样输出一个 '%'
             myput('%', &p, end);
             break;
+        }
+
+        // 处理长度修饰符 'l'
+        if (c == 'l') {
+            char next = fmt[i + 1];
+            if (next == 'x') {
+                i++;  // 吃掉 'x'
+                unsigned long xl = va_arg(args, unsigned long);
+                print_hex(xl, &p, end);
+                continue;
+            } else {
+                // 不认识的 "%l?"，原样输出
+                myput('%', &p, end);
+                myput('l', &p, end);
+                myput(next, &p, end);
+                i++;  // 吃掉 next
+                continue;
+            }
         }
 
         switch (c) {
@@ -162,7 +179,6 @@ int myprintf(const char *fmt, ...) {
             break;
         }
         default:
-            // 未知格式，原样输出
             myput('%', &p, end);
             myput(c, &p, end);
             break;
