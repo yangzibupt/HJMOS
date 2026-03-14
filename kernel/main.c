@@ -12,7 +12,8 @@ extern void test();
 volatile int32 inited = 0;
 
 void main(void){
-
+    init_uart();
+    sys_uart_puts("---enter main    ---\n");
     if(r_mhartid()==0){//boot hart需要初始化的
         init_uart();
         sys_uart_puts("---uart串口初始化完成    ---\n");
