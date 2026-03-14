@@ -11,8 +11,8 @@ is_kva_in_phys_range(uint64 kva)
 {
     // 如果你的 PTE2PA 返回的是“内核虚拟地址 = KERNBASE + 物理地址”，
     // 那么这里就检查 kva 是否落在 [KERNBASE, KERNBASE+PHYSTOP) 范围内。
-    uint64 kb = (uint64)KERNBASE;
-    uint64 top = (uint64)KERNBASE + (uint64)PHYSTOP;
+    // uint64 kb = (uint64)KERNBASE;
+    // uint64 top = (uint64)KERNBASE + (uint64)PHYSTOP;
     // return kva >= kb && kva + PGSIZE <= top;
     return 1;
 }
