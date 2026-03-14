@@ -19,7 +19,8 @@ void main(void){
         sys_uart_puts("---分页初始化完成        ---\n");
         init_vmem();
         sys_uart_puts("---页表初始化完成        ---\n");
-        myprintf("pte:%p pa:%p\n",(uint64)*walk(kl_pgtbl,0x8000002e),(uint64)PTE2PA(*walk(kl_pgtbl,0x8000002e)));
+        uint64 va=0x8000002e;
+        myprintf("va:%p pte:%p pa:%p\n",va,(uint64)*walk(kl_pgtbl,va),(uint64)PTE2PA(*walk(kl_pgtbl,va))+(va&0xfff));
         turn_on_page();
         myprintf("hart:%d 已启用页表映射\n",r_tp());
         test();
