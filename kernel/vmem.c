@@ -66,13 +66,33 @@ void turn_on_page(void){
 pte_t* find_pte(pagetable_t pagetable,uint64 va){
     for(int level=2;level>0;level--){
         pte_t* pte_p=&pagetable[PX(level,va)];
-        if(!pte_p){
-            myprintf("page_table error\n");
-            while(1){}
-        }
         if((*pte_p & PTE_V) == 0)
             return 0;
         pagetable=(pagetable_t)PTE2PA(*pte_p);
     }
     return &pagetable[PX(0,va)];
+}
+
+void printwalk(pagetable_t pagetable,int dep){
+  if(dep>3) return;
+  for(int i = 0; i < 512; i++){
+    pte_t pte = pagetable[i];
+    if((pte & PTE_V) && (pte & (PTE_R|PTE_W|PTE_X)) == 0){
+      // this PTE points to a lower-level page table.
+      for(int j=1;j<dep;j++) myprintf(".. ");
+      myprintf("..%d: pte %p pa %p\n",i,pte,PTE2PA(pte));
+      uint64 child = PTE2PA(pte);
+      printwalk((pagetable_t)child,dep+1);
+    } else if(pte & PTE_V){
+      for(int i=1;i<dep;i++) myprintf(".. ");
+      myprintf("..%d: pte %p pa %p\n",i,pte,PTE2PA(pte));
+
+    }
+  }
+}
+
+void vmprint(pagetable_t pagetable){
+  myprintf("page table %p\n",pagetable);
+  printwalk(pagetable,1);
+
 }
