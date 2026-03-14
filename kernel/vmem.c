@@ -61,7 +61,7 @@ void turn_on_page(void){
     sys_uart_putc('2');
     //sfence_vma();
     sys_uart_putc('3');
-    while(1) { }   // 死循环，不再访问其他东西
+
 }
 
 pte_t* find_pte(pagetable_t pagetable,uint64 va){
