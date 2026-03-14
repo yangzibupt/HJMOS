@@ -54,8 +54,11 @@ void init_range_pte(pagetable_t pagetable,uint64 va,uint64 pa,uint64 size,int pe
 
 //启用页表
 void turn_on_page(void){
+    sys_uart_putc('1');
     w_satp(MAKE_SATP(kl_pgtbl));
+    sys_uart_putc('2');
     sfence_vma();
+    sys_uart_putc('3');
 }
 
 pte_t* find_pte(pagetable_t pagetable,uint64 va){
