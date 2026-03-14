@@ -22,6 +22,7 @@ void main(void){
         init_vmem();
         sys_uart_puts("---页表初始化完成        ---\n");
         turn_on_page();
+        sys_uart_puts("turn_on_page");
         myprintf("hart:%d 已启用页表映射\n",r_tp());
         test();
         __sync_synchronize();
