@@ -4,8 +4,7 @@
 extern char ETEXT[];
 
 
-extern char KERNBASE[];
-extern char PHYSTOP[];
+
 
 static int
 is_kva_in_phys_range(uint64 kva)
