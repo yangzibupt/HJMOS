@@ -8,7 +8,7 @@ pagetable_t kl_pgtbl;
 
 //初始化虚拟地址配置
 void init_vmem(void){
-    kl_pgtbl=(pagetable_t)kmem_alloc()
+    kl_pgtbl=(pagetable_t)kmem_alloc();
     if(kl_pgtbl == 0){
         myprintf("alloc kernel page failed\n");
         while(1){}
@@ -23,7 +23,7 @@ int init_pte(pagetable_t pagetable,uint64 va,uint64 pa,int32 perm){
     for(int level=2;level>0;level--){
         pte_t* pte_p = &pagetable[PX(level,va)]; //虚拟地址的L(level)对应的页表项地址
         if(*pte_p & PTE_V){ // 直接进入下一层
-            pagetable=PTE2PA(*pte_p);
+            pagetable=(pagetable_t)PTE2PA(*pte_p);
         }else{  
             pagetable=(pagetable_t)kmem_alloc();
             if(pagetable == 0) // 初始化下一层page dirctory
