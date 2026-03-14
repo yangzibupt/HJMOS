@@ -7,6 +7,32 @@ static void myput(char c, char **pp, char *end) {
     }
 }
 
+static void print_long_dec(long d, char **pp, char *end) {
+    char buf[32];
+    int i = 0;
+    unsigned long x;
+
+    if (d < 0) {
+        myput('-', pp, end);
+        x = (unsigned long)(-d);  // 同样没处理 LONG_MIN 极端值
+    } else {
+        x = (unsigned long)d;
+    }
+
+    if (x == 0) {
+        myput('0', pp, end);
+        return;
+    }
+
+    while (x > 0 && i < (int)sizeof(buf)) {
+        buf[i++] = '0' + (x % 10);
+        x /= 10;
+    }
+
+    while (i > 0) {
+        myput(buf[--i], pp, end);
+    }
+}
 
 static void print_dec(int d, char **pp, char *end) {
     char buf[32];
@@ -110,7 +136,7 @@ int myprintf(const char *fmt, ...) {
 
     char buf[256];
     char *p = buf;
-    char *end = buf + sizeof(buf) - 1;  // 为 '\0' 预留一位
+    char *end = buf + sizeof(buf) - 1;
 
     for (int i = 0; fmt[i] != '\0'; i++) {
         if (fmt[i] != '%') {
@@ -128,17 +154,22 @@ int myprintf(const char *fmt, ...) {
         // 处理长度修饰符 'l'
         if (c == 'l') {
             char next = fmt[i + 1];
-            if (next == 'x') {
-                i++;  // 吃掉 'x'
+            if (next == 'd') {
+                i++;  // 吃掉 'd'
+                long ld = va_arg(args, long);
+                print_long_dec(ld, &p, end);
+                continue;
+            } else if (next == 'x') {
+                i++;  // 已经写过的 %lx
                 unsigned long xl = va_arg(args, unsigned long);
                 print_hex(xl, &p, end);
                 continue;
             } else {
-                // 不认识的 "%l?"，原样输出
+                // 不支持的 "%l?"，就原样输出
                 myput('%', &p, end);
                 myput('l', &p, end);
                 myput(next, &p, end);
-                i++;  // 吃掉 next
+                i++;
                 continue;
             }
         }
@@ -186,9 +217,7 @@ int myprintf(const char *fmt, ...) {
     }
 
     *p = '\0';
-
     uart_puts(buf);
-
     va_end(args);
     return 0;
 }
