@@ -22,16 +22,17 @@ void main(void){
         sys_uart_puts("---页表初始化完成        ---\n");
         turn_on_page();
         myprintf("hart:%d 已启用页表映射\n",r_mhartid());
+        test();
         __sync_synchronize();
         inited=1;
     }else{
         while(inited==0){}
         turn_on_page();
-        myprintf("hart:%d 已启用页表映射\n",r_mhartid());
+        // myprintf("hart:%d 已启用页表映射\n",r_mhartid());
         __sync_synchronize();
 
     }
-    myprintf("hart:%d启动完毕\n",r_mhartid());
+    // myprintf("hart:%d 启动完毕\n",r_mhartid());
     while(1){}
     
 }

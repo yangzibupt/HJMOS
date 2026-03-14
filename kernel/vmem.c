@@ -3,7 +3,7 @@
 
 extern char ETEXT[];
 
-pagetable_t kl_pgtbl;
+
 
 
 //初始化虚拟地址配置
@@ -52,7 +52,22 @@ void init_range_pte(pagetable_t pagetable,uint64 va,uint64 pa,uint64 size,int pe
     }
 }
 
+//启用页表
 void turn_on_page(void){
     w_satp(MAKE_SATP(kl_pgtbl));
     sfence_vma();
+}
+
+pte_t* find_pte(pagetable_t pagetable,uint64 va){
+    for(int level=2;level>0;level--){
+        pte_t* pte_p=&pagetable[PX(level,va)];
+        if(!pte_p){
+            myprintf("page_table error\n");
+            while(1){}
+        }
+        if(*pte_p | PTE_V == 0)
+            return 0;
+        pagetable=(pagetable_t)PTE2PA(*pte_p);
+    }
+    return pagetable[PX(0,va)];
 }
