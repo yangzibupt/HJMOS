@@ -17,15 +17,28 @@ void print_pte(pte_t pte) {
         !!(pte & PTE_D)
     );
 }
+
+void debug_print_state(void){
+    uint64 satp = r_satp();
+    uint64 mstatus = r_mstatus();
+    uint64 sstatus = r_sstatus();
+
+    myprintf("satp    = 0x%lx\n", satp);
+    myprintf("mstatus = 0x%lx\n", mstatus);
+    myprintf("sstatus = 0x%lx\n", sstatus);
+}
 //在这里测试
 
 void test(){
+    debug_print_state();
     char* va=(char*)kmem_alloc();
     
     pte_t *pte_p = find_pte(kl_pgtbl,(uint64)va);
     print_pte(*pte_p);
     va[0]='c';
     va[2]='c';
+    va[7]='c';
+    va[17]='c';
     myprintf("va[0]: ");
     pte_p = find_pte(kl_pgtbl,(uint64)va);
     print_pte(*pte_p);
@@ -38,4 +51,5 @@ void test(){
     myprintf("va[3]: ");
     pte_p = find_pte(kl_pgtbl,(uint64)va+3);
     print_pte(*pte_p);
+    debug_print_state();
 }

@@ -56,6 +56,24 @@ sfence_vma()
   asm volatile("sfence.vma zero, zero");
 }
 
+static inline uint64 r_satp(void) {
+    uint64 x;
+    asm volatile("csrr %0, satp" : "=r"(x));
+    return x;
+}
+
+static inline uint64 r_mstatus(void) {
+    uint64 x;
+    asm volatile("csrr %0, mstatus" : "=r"(x));
+    return x;
+}
+
+static inline uint64 r_sstatus(void) {
+    uint64 x;
+    asm volatile("csrr %0, sstatus" : "=r"(x));
+    return x;
+}
+
 typedef uint64* pagetable_t;
 typedef uint64 pte_t;
 
