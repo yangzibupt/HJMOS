@@ -22,7 +22,7 @@ void debug_print_state(void){
     sys_uart_putc('1');
     uint64 satp = r_satp();
     sys_uart_putc('2');
-    uint64 mstatus = r_mstatus();
+    // uint64 mstatus = r_mstatus();
     sys_uart_putc('3');
     uint64 sstatus = r_sstatus();
     sys_uart_putc('4');
