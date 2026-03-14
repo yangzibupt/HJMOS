@@ -20,7 +20,7 @@ OBJS := \
 QEMU := qemu-system-riscv64
 
 CPUS ?= 8
-QEMUOPTS := QEMUOPTS := -machine virt \
+QEMUOPTS := -machine virt \
             -bios none \
             -kernel $(K)/kernel \
             -m 128M \
