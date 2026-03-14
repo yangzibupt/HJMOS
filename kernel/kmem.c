@@ -33,7 +33,6 @@ void kmem_free(uint64 pa){
         while(1){}
     }
     struct list* node = (struct list*) memset((void*)pa, PATTERN, PGSIZE);
-    myprintf("node: %p\n",(uint64)node);
     acquire_lock(&list_lock);
     node->next = kmem_head;
     kmem_head = node;
