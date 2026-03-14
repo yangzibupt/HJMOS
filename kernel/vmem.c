@@ -4,7 +4,7 @@
 extern char ETEXT[];
 
 
-
+pagetable_t kl_pgtbl;
 
 //初始化虚拟地址配置
 void init_vmem(void){

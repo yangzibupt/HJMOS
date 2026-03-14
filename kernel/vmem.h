@@ -9,6 +9,7 @@
 #include"kmem.h"
 
 pagetable_t kl_pgtbl;
+extern pagetable_t kl_pgtbl; 
 
 void init_vmem(void);
 void turn_on_page(void);
