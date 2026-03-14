@@ -48,7 +48,16 @@ static inline uint64 r_mhartid(void){
     asm volatile("csrr %0, mhartid" : "=r"(x));
     return x;
 }
-
+static inline uint64 r_tp()
+{
+  uint64 x;
+  asm volatile("mv %0, tp" : "=r" (x) );
+  return x;
+}
+static inline void w_tp(uint64 x)
+{
+  asm volatile("mv tp, %0" : : "r" (x));
+}
 //清空TLB缓存
 static inline void sfence_vma()
 {

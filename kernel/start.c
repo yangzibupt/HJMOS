@@ -17,7 +17,11 @@ void start(void){
     w_mepc((uint64)main);
     w_pmpaddr0(0x3fffffffffffffull);
     w_pmpcfg0(0xf);
+
+    int id = r_mhartid();
+    w_tp(id);
     // 切换到 S 模式
+
     asm volatile("mret");
     while(1){}
 }
