@@ -65,5 +65,5 @@ pte_t* find_pte(pagetable_t pagetable,uint64 va){
             pagetable = (pagetable_t)PTE2PA(*pte_p);
         }
     }
-    return pagetable[PX(0,va)];
+    return &pagetable[PX(0,va)];
 }
