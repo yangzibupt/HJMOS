@@ -24,7 +24,7 @@ void test(){
     pte_t* pte_p;
     for(int i=0;i<8;i++){
         va[i] = (uint64*)kmem_alloc();
-        pte_p = find_pte(kl_pgtbl,(uint64)&va[i]);
+        pte_p = find_pte(kl_pgtbl,(uint64)va[i]);
         *pte_p &= (~PTE_A);
         myprintf("va[%d]: ",i);
         print_pte(*pte_p);
@@ -35,7 +35,7 @@ void test(){
     va[5][3]=1;
     myprintf("执行:sfence_vma();\nva[0][1]=1;\nva[2][2]=1;\nva[5][3]=1;\n") ;
     for(int i=0;i<8;i++){
-        pte_p = find_pte(kl_pgtbl,(uint64)&va[i]);
+        pte_p = find_pte(kl_pgtbl,(uint64)va[i]);
         myprintf("va[%d]: ",i);
         print_pte(*pte_p);
     }
