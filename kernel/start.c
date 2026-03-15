@@ -3,7 +3,7 @@
 后续添加：关中断，设置trap向量，初始化页表
 */
 #include"riscv.h"
-
+#include"timer.h"
 extern void main(void);
 
 void start(void){
@@ -12,8 +12,8 @@ void start(void){
     uint64 mstatus = r_mstatus();
     mstatus &= ~((uint64)3 << 11);   
     mstatus |=  (uint64)1 << 11; 
-    w_mepc((uint64)main);    
     w_mstatus(mstatus);
+    w_mepc((uint64)main);    
 
     //将中断和异常委托给S模式
     w_medeleg(0xffff);
@@ -26,6 +26,8 @@ void start(void){
 
     //进入S模式无法调用r_mhartid,将hart_id存入tp寄存器
     w_tp( r_mhartid());
+
+    init_timer(); 
     
     asm volatile("mret");
     while(1){}

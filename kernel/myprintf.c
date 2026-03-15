@@ -1,5 +1,14 @@
 #include"myprintf.h"
 
+
+spinlock_t print_lock;
+
+int paniced;
+void init_printf(void){
+    init_lock(&print_lock);
+    paniced=0;
+}
+
 static void myput(char c, char **pp, char *end) {
     if (*pp < end) {
         **pp = c;
@@ -14,7 +23,7 @@ static void print_long_dec(long d, char **pp, char *end) {
 
     if (d < 0) {
         myput('-', pp, end);
-        x = (unsigned long)(-d);  // 同样没处理 LONG_MIN 极端值
+        x = (unsigned long)(-d);  
     } else {
         x = (unsigned long)d;
     }
@@ -131,13 +140,16 @@ static void print_str(const char *s, char **pp, char *end) {
 
 //printf 早期版
 int myprintf(const char *fmt, ...) {
+    if(paniced){
+        while(1){}
+    }
     va_list args;
     va_start(args, fmt);
 
     char buf[256];
     char *p = buf;
     char *end = buf + sizeof(buf) - 1;
-
+    acquire_lock(&print_lock);
     for (int i = 0; fmt[i] != '\0'; i++) {
         if (fmt[i] != '%') {
             myput(fmt[i], &p, end);
@@ -215,9 +227,16 @@ int myprintf(const char *fmt, ...) {
             break;
         }
     }
-
     *p = '\0';
     uart_puts(buf);
     va_end(args);
+    release_lock(&print_lock);
     return 0;
+}
+
+void panic(char* s){
+    paniced=1;
+    acquire_lock(&print_lock);
+    sys_uart_puts(s);
+    while(1){}
 }

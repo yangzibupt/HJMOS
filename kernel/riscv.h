@@ -1,6 +1,11 @@
 #ifndef RISCV_H
 #define RISCV_H
 
+// timer地址
+#define CLINT 0x2000000L
+#define CLINT_MTIMECMP(hartid) (CLINT + 0x4000 + 8*(hartid))
+#define CLINT_MTIME (CLINT + 0xBFF8) // cycles since boot.
+
 #define PGSIZE 4096 // page的大小
 #define PGSHIFT 12  // page的偏移位
 #define PDSIZE 512 //page directory的大小
@@ -44,6 +49,8 @@ r_mhartid()
   return x;
 }
 
+
+#define SIP_SSIP (1L << 1)
 // Machine Status Register, mstatus
 
 #define MSTATUS_MPP_MASK (3L << 11) // previous mode.
@@ -65,9 +72,8 @@ static inline void w_mstatus(uint64 x)
   asm volatile("csrw mstatus, %0" : : "r" (x));
 }
 
-
-static inline void 
-w_mepc(uint64 x)
+//写mret吓一跳PC 寄存器
+static inline void w_mepc(uint64 x)
 {
   asm volatile("csrw mepc, %0" : : "r" (x));
 }
@@ -139,21 +145,19 @@ r_mie()
   return x;
 }
 
-static inline void 
-w_mie(uint64 x)
+//开启时钟中断计时器
+static inline void w_mie(uint64 x)
 {
   asm volatile("csrw mie, %0" : : "r" (x));
 }
 
-// supervisor exception program counter, holds the
-// instruction address to which a return from
-// exception will go.
+//写 异常处理后返回的地址 寄存器
 static inline void 
 w_sepc(uint64 x)
 {
   asm volatile("csrw sepc, %0" : : "r" (x));
 }
-
+//读 产生中断指令的PC 寄存器
 static inline uint64
 r_sepc()
 {
@@ -192,25 +196,21 @@ w_mideleg(uint64 x)
   asm volatile("csrw mideleg, %0" : : "r" (x));
 }
 
-// Supervisor Trap-Vector Base Address
-// low two bits are mode.
-static inline void 
-w_stvec(uint64 x)
+// S模式写中断向量寄存器
+static inline void w_stvec(uint64 x)
 {
   asm volatile("csrw stvec, %0" : : "r" (x));
 }
-
-static inline uint64
-r_stvec()
+// S模式读中断向量寄存器
+static inline uint64 r_stvec()
 {
   uint64 x;
   asm volatile("csrr %0, stvec" : "=r" (x) );
   return x;
 }
 
-// Machine-mode interrupt vector
-static inline void 
-w_mtvec(uint64 x)
+// M模式写中断向量寄存器
+static inline void w_mtvec(uint64 x)
 {
   asm volatile("csrw mtvec, %0" : : "r" (x));
 }
@@ -259,16 +259,15 @@ w_mscratch(uint64 x)
   asm volatile("csrw mscratch, %0" : : "r" (x));
 }
 
-// Supervisor Trap Cause
-static inline uint64
-r_scause()
+// 读取中断scause 寄存器
+static inline uint64 r_scause()
 {
   uint64 x;
   asm volatile("csrr %0, scause" : "=r" (x) );
   return x;
 }
 
-// Supervisor Trap Value
+// 读取访存错误的地址 寄存器
 static inline uint64
 r_stval()
 {
@@ -301,16 +300,14 @@ r_time()
   return x;
 }
 
-// enable device interrupts
-static inline void
-intr_on()
+// 开中断
+static inline void intr_on()
 {
   w_sstatus(r_sstatus() | SSTATUS_SIE);
 }
 
-// disable device interrupts
-static inline void
-intr_off()
+// 关中断
+static inline void intr_off()
 {
   w_sstatus(r_sstatus() & ~SSTATUS_SIE);
 }
@@ -364,5 +361,7 @@ static inline void sfence_vma()
 
 typedef uint64 pte_t;
 typedef uint64 *pagetable_t; // 512 PTEs
+
+#define NPROC 64
 
 #endif

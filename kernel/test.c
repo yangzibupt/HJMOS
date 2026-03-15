@@ -42,6 +42,11 @@ void test(){
 }
 /*
 gdb-multiarch kernel/kernel
-(gdb) set architecture riscv:rv64
-(gdb) target remote localhost:1234
+
+target remote localhost:1234
+
+ni
+x/3i $pc
+ni
+x/i $pc
 */
