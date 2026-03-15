@@ -29,7 +29,7 @@ void test(){
         myprintf("va[%d]: ",i);
         print_pte(*pte_p);
     }
-    
+    sfence_vma();
     va[0]=1;
     va[2]=1;
     va[5]=1;
