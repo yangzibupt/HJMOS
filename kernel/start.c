@@ -8,23 +8,25 @@ extern void main(void);
 
 void start(void){
     w_satp(0);
+    //下一次mret时跳入S模式，并进入main函数
     uint64 mstatus = r_mstatus();
-    mstatus &= ~((uint64)3 << 11);   // 清 MPP
-    mstatus |=  (uint64)1 << 11;     // MPP = S (01)
+    mstatus &= ~((uint64)3 << 11);   
+    mstatus |=  (uint64)1 << 11; 
+    w_mepc((uint64)main);    
     w_mstatus(mstatus);
 
+    //将中断和异常委托给S模式
     w_medeleg(0xffff);
     w_mideleg(0xffff);
     w_sie(r_sie() | SIE_SEIE | SIE_STIE | SIE_SSIE);
-    // 设置 mepc 为 main 的地址
-    w_mepc((uint64)main);
+
+    //允许S模式访问 整个内存
     w_pmpaddr0(0x3fffffffffffffull);
     w_pmpcfg0(0xf);
 
-    int id = r_mhartid();
-    w_tp(id);
-    // 切换到 S 模式
-
+    //进入S模式无法调用r_mhartid,将hart_id存入tp寄存器
+    w_tp( r_mhartid());
+    
     asm volatile("mret");
     while(1){}
 }

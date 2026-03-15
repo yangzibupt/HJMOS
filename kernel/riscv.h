@@ -52,23 +52,20 @@ r_mhartid()
 #define MSTATUS_MPP_U (0L << 11)
 #define MSTATUS_MIE (1L << 3)    // machine-mode interrupt enable.
 
-static inline uint64
-r_mstatus()
+//读状态寄存器
+static inline uint64 r_mstatus()
 {
   uint64 x;
   asm volatile("csrr %0, mstatus" : "=r" (x) );
   return x;
 }
-
-static inline void 
-w_mstatus(uint64 x)
+//写状态寄存器
+static inline void w_mstatus(uint64 x)
 {
   asm volatile("csrw mstatus, %0" : : "r" (x));
 }
 
-// machine exception program counter, holds the
-// instruction address to which a return from
-// exception will go.
+
 static inline void 
 w_mepc(uint64 x)
 {
@@ -235,10 +232,8 @@ w_pmpaddr0(uint64 x)
 
 #define MAKE_SATP(pagetable) (SATP_SV39 | (((uint64)pagetable) >> 12))
 
-// supervisor address translation and protection;
-// holds the address of the page table.
-static inline void 
-w_satp(uint64 x)
+//设置页表起始地址
+static inline void w_satp(uint64 x)
 {
   asm volatile("csrw satp, %0" : : "r" (x));
 }
@@ -360,11 +355,10 @@ r_ra()
   return x;
 }
 
-// flush the TLB.
-static inline void
-sfence_vma()
+// 刷新页表
+static inline void sfence_vma()
 {
-  // the zero, zero means flush all TLB entries.
+  // 这里是直接清空，后续会优化
   asm volatile("sfence.vma zero, zero");
 }
 

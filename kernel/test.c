@@ -17,44 +17,26 @@ void print_pte(pte_t pte) {
         !!(pte & PTE_D)
     );
 }
-
-void debug_print_state(void){
-    sys_uart_putc('1');
-    uint64 satp = r_satp();
-    sys_uart_putc('2');
-    // uint64 mstatus = r_mstatus();
-    sys_uart_putc('3');
-    uint64 sstatus = r_sstatus();
-    sys_uart_putc('4');
-    myprintf("satp    = 0x%lx\n", satp);
-    // myprintf("mstatus = 0x%lx\n", mstatus);/
-    myprintf("sstatus = 0x%lx\n", sstatus);
-}
 //在这里测试
 
 void test(){
-    debug_print_state();
-    char* va=(char*)kmem_alloc();
-    
-    pte_t *pte_p = find_pte(kl_pgtbl,(uint64)va);
-    print_pte(*pte_p);
-    va[0]='c';
-    va[2]='c';
-    va[7]='c';
-    va[17]='c';
-    myprintf("va[0]: ");
-    pte_p = find_pte(kl_pgtbl,(uint64)va);
-    print_pte(*pte_p);
-    myprintf("va[1]: ");
-    pte_p = find_pte(kl_pgtbl,(uint64)va+1);
-    print_pte(*pte_p);
-    myprintf("va[2]: ");
-    pte_p = find_pte(kl_pgtbl,(uint64)va+2);
-    print_pte(*pte_p);
-    myprintf("va[3]: ");
-    pte_p = find_pte(kl_pgtbl,(uint64)va+3);
-    print_pte(*pte_p);
-    debug_print_state();
+
+    uint64* va=(uint64*)kmem_alloc();
+    pte_t* pte_p;
+    for(int i=0;i<32;i++){
+        pte_p = find_pte(kl_pgtbl,(uint64)&va[i]);
+        *pte_p &= (~PTE_A);
+        myprintf("va[%d]: ",i);
+        print_pte(*pte_p);
+    }
+    v[0]=1;
+    v[2]=1;
+    v[5]=1;
+    for(int i=0;i<32;i++){
+        pte_p = find_pte(kl_pgtbl,(uint64)&va[i]);
+        myprintf("va[%d]: ",i);
+        print_pte(*pte_p);
+    }
 }
 /*
 gdb-multiarch kernel/kernel
