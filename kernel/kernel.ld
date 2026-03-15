@@ -8,24 +8,24 @@ SECTIONS {
   }
 
   .rodata : {
-    . =ALIGN(16);
+    . = ALIGN(16);
     *(.srodata .srodata.*)
     . = ALIGN(16);
     *(.rodata .rodata.*)
   }
 
   .data : {
-    . =ALIGN(16);
+    . = ALIGN(16);
     *(.data .data.*)
-    . =ALIGN(16);
+    . = ALIGN(16);
     *(.sdata .sdata.*)
 
   }
 
   .bss : {
-    . =ALIGN(16);
+    . = ALIGN(16);
     *(.bss .bss.*)
-    . =ALIGN(16);
+    . = ALIGN(16);
     *(.sbss .sbss.*)
      /* . =ALIGN(16); */
     *(COMMON) 
