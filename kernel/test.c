@@ -33,7 +33,7 @@ void test(){
     va[0]=1;
     va[2]=1;
     va[5]=1;
-    myprintf("执行： va[0]=1; va[2]=1; va[5]=1;") ;
+    myprintf("执行:sfence_vma();\nva[0]=1;\nva[2]=1;\nva[5]=1;\n") ;
     for(int i=0;i<8;i++){
         pte_p = find_pte(kl_pgtbl,(uint64)&va[i]);
         myprintf("va[%d]: ",i);
