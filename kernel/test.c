@@ -29,9 +29,9 @@ void test(){
         myprintf("va[%d]: ",i);
         print_pte(*pte_p);
     }
-    v[0]=1;
-    v[2]=1;
-    v[5]=1;
+    va[0]=1;
+    va[2]=1;
+    va[5]=1;
     for(int i=0;i<32;i++){
         pte_p = find_pte(kl_pgtbl,(uint64)&va[i]);
         myprintf("va[%d]: ",i);
