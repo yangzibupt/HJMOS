@@ -27,8 +27,8 @@ SECTIONS {
     *(.bss .bss.*)
     . =ALIGN(16);
     *(.sbss .sbss.*)
-    /* . =ALIGN(16);
-    *(COMMON) */
+     /* . =ALIGN(16); */
+    *(COMMON) 
   }
 
   PROVIDE(END = .);
