@@ -3,22 +3,31 @@ SECTIONS {
 
   .text : {
     *(.text .text.*)
+    . = ALIGN(0x1000); /*超级重要，text在链接时一定要占满一页*/
+    PROVIDE(ETEXT = .);
   }
 
   .rodata : {
+    . = ALIGN(16);
+    *(.srodata .srodata.*)
+    . = ALIGN(16);
     *(.rodata .rodata.*)
   }
 
   .data : {
+    . = ALIGN(16);
     *(.data .data.*)
+    . = ALIGN(16);
     *(.sdata .sdata.*)
-    *(.srodata .srodata.*)
+
   }
 
   .bss : {
+    . = ALIGN(16);
     *(.bss .bss.*)
+    . = ALIGN(16);
     *(.sbss .sbss.*)
-    *(COMMON)
+    *(COMMON) 
   }
 
   PROVIDE(END = .);
