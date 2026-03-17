@@ -18,11 +18,9 @@ static spinlock_t list_lock;
 void init_kmem(void){
     init_lock(&list_lock);
     acquire_lock(&list_lock);
-    sys_uart_puts("1\n");
     release_lock(&list_lock);
     uint64 pa=PGROUNDUP((uint64)END);
     uint64 end_pa=PGROUNDDOWN((uint64)PHYSTOP);
-    myprintf("pa:%p\nend_pa%p\nlock_addr:%p\n",pa,end_pa,(uint64)&list_lock);
     for(;pa + PGSIZE<=end_pa;pa+=PGSIZE){
         kmem_free(pa);
     }

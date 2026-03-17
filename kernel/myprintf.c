@@ -1,9 +1,45 @@
 #include"myprintf.h"
 
+
+spinlock_t print_lock;
+
+int paniced;
+void init_printf(void){
+    init_lock(&print_lock);
+    paniced=0;
+}
+
 static void myput(char c, char **pp, char *end) {
     if (*pp < end) {
         **pp = c;
         (*pp)++;
+    }
+}
+
+static void print_long_dec(long d, char **pp, char *end) {
+    char buf[32];
+    int i = 0;
+    unsigned long x;
+
+    if (d < 0) {
+        myput('-', pp, end);
+        x = (unsigned long)(-d);  
+    } else {
+        x = (unsigned long)d;
+    }
+
+    if (x == 0) {
+        myput('0', pp, end);
+        return;
+    }
+
+    while (x > 0 && i < (int)sizeof(buf)) {
+        buf[i++] = '0' + (x % 10);
+        x /= 10;
+    }
+
+    while (i > 0) {
+        myput(buf[--i], pp, end);
     }
 }
 
@@ -104,13 +140,16 @@ static void print_str(const char *s, char **pp, char *end) {
 
 //printf 早期版
 int myprintf(const char *fmt, ...) {
+    if(paniced){
+        while(1){}
+    }
     va_list args;
     va_start(args, fmt);
 
     char buf[256];
     char *p = buf;
-    char *end = buf + sizeof(buf) - 1;  // 为 '\0' 预留一位
-
+    char *end = buf + sizeof(buf) - 1;
+    acquire_lock(&print_lock);
     for (int i = 0; fmt[i] != '\0'; i++) {
         if (fmt[i] != '%') {
             myput(fmt[i], &p, end);
@@ -120,9 +159,31 @@ int myprintf(const char *fmt, ...) {
         i++;
         char c = fmt[i];
         if (c == '\0') {
-            // 格式串以 '%' 结尾，原样输出一个 '%'
             myput('%', &p, end);
             break;
+        }
+
+        // 处理长度修饰符 'l'
+        if (c == 'l') {
+            char next = fmt[i + 1];
+            if (next == 'd') {
+                i++;  // 吃掉 'd'
+                long ld = va_arg(args, long);
+                print_long_dec(ld, &p, end);
+                continue;
+            } else if (next == 'x') {
+                i++;  // 已经写过的 %lx
+                unsigned long xl = va_arg(args, unsigned long);
+                print_hex(xl, &p, end);
+                continue;
+            } else {
+                // 不支持的 "%l?"，就原样输出
+                myput('%', &p, end);
+                myput('l', &p, end);
+                myput(next, &p, end);
+                i++;
+                continue;
+            }
         }
 
         switch (c) {
@@ -161,17 +222,21 @@ int myprintf(const char *fmt, ...) {
             break;
         }
         default:
-            // 未知格式，原样输出
             myput('%', &p, end);
             myput(c, &p, end);
             break;
         }
     }
-
     *p = '\0';
-
     uart_puts(buf);
-
     va_end(args);
+    release_lock(&print_lock);
     return 0;
+}
+
+void panic(char* s){
+    paniced=1;
+    acquire_lock(&print_lock);
+    sys_uart_puts(s);
+    while(1){}
 }
