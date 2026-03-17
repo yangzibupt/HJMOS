@@ -4,23 +4,47 @@
 #include "riscv.h"
 #include<stdarg.h>
 #include"uart.h"
-
+#include"kmem.h"
+#include"vmem.h"
+#include"myprintf.h"
+#include"trap.h"
 
 extern void test();
 volatile int32 inited = 0;
-
+spinlock_t inited_lock;
 void main(void){
-    
-    if(r_mhartid()==0){//boot hart需要初始化的
+    if(r_tp()==0){//boot hart需要初始化的
         init_uart();
+        init_printf();
+        init_kmem();
+        init_vmem();
+        turn_on_page();
+        init_traphartid();
+        myprintf("---hart:%d 已启用中断---\n",r_tp());
         __sync_synchronize();
-        inited=1;
+        init_lock(&inited_lock);
+        acquire_lock(&inited_lock);
+        inited++;
+        release_lock(&inited_lock);
     }else{
         while(inited==0){}
+        turn_on_page();
+        init_traphartid();
+        myprintf("---hart:%d 已启用中断---\n",r_tp());
         __sync_synchronize();
-
+        acquire_lock(&inited_lock);
+        inited++;
+        release_lock(&inited_lock);
     }
-    test();
+    // while(r_tp()==0){
+    //     if(inited==NCPU){
+    //         myprintf("init over!\n");
+    //         break;
+    //     } 
+    // }
+
+    intr_on();
+
     while(1){}
-    
+
 }
