@@ -13,9 +13,20 @@
 #define PGROUNDUP(sz)  (((sz)+PGSIZE-1) & ~(PGSIZE-1)) //按PGSIZE向下取整
 #define PGROUNDDOWN(a) ((a) & ~(PGSIZE-1)) //按PGSIZE向下取整
 
+#define MAXVA (1L << (9 + 9 + 9 + 12 - 1))
 
 #define KERNBASE 0x80000000L
 #define PHYSTOP (KERNBASE + 128*1024*1024)
+
+#define TRAMPOLINE (MAXVA - PGSIZE)
+
+
+// 进程物理地址，间隔一个PGSIZE应对内存泄漏
+#define KSTACK(p) (TRAMPOLINE - ((p)+1)* 2*PGSIZE)
+
+#define TRAPFRAME (TRAMPOLINE - PGSIZE)
+
+#define NPROC 64
 
 #define PTE_V      (1L << 0)  // Valid，有效页表项
 #define PTE_R      (1L << 1)  // Read，可读
@@ -362,6 +373,6 @@ static inline void sfence_vma()
 typedef uint64 pte_t;
 typedef uint64 *pagetable_t; // 512 PTEs
 
-#define NPROC 64
+
 
 #endif
