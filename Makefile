@@ -18,6 +18,9 @@ OBJS := \
 	$(K)/vmem.o		\
 	$(K)/trap.o		\
 	$(K)/kernelvec.o\
+	$(K)/proc.o\
+	$(K)/trampoline.o\
+	$(K)/swtch.o\
 	$(K)/test.o		
 
 QEMU := qemu-system-riscv64

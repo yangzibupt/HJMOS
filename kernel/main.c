@@ -8,6 +8,7 @@
 #include"vmem.h"
 #include"myprintf.h"
 #include"trap.h"
+#include"proc.h"
 
 extern void test();
 volatile int32 inited = 0;
@@ -18,9 +19,10 @@ void main(void){
         init_printf();
         init_kmem();
         init_vmem();
+        init_proc();
         turn_on_page();
         init_traphartid();
-        myprintf("---hart:%d 已启用中断---\n",r_tp());
+        init_userproc();
         __sync_synchronize();
         init_lock(&inited_lock);
         acquire_lock(&inited_lock);
@@ -30,20 +32,13 @@ void main(void){
         while(inited==0){}
         turn_on_page();
         init_traphartid();
-        myprintf("---hart:%d 已启用中断---\n",r_tp());
+
         __sync_synchronize();
         acquire_lock(&inited_lock);
         inited++;
         release_lock(&inited_lock);
     }
-    // while(r_tp()==0){
-    //     if(inited==NCPU){
-    //         myprintf("init over!\n");
-    //         break;
-    //     } 
-    // }
-
-    intr_on();
+    scheduler();
 
     while(1){}
 

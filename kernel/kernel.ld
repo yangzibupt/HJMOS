@@ -4,8 +4,13 @@ SECTIONS {
   .text : {
     *(.text .text.*)
     . = ALIGN(0x1000); /*超级重要，text在链接时一定要占满一页*/
+    _trampoline = .;
+    *(trampsec)
+    . = ALIGN(0x1000);
+    
     PROVIDE(ETEXT = .);
   }
+
 
   .rodata : {
     . = ALIGN(16);
