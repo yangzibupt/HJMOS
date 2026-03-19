@@ -15,7 +15,7 @@
 // 当前CPU状态
 
 
-extern struct cpu cpus[NCPU];
+
 
 struct trapframe {
     uint64 kernel_satp;   // pagetable
@@ -77,6 +77,5 @@ struct proc* proc_alloc(void);
 void init_proc(void);
 void init_userproc(void);
 void scheduler(void);
-
 void swtch(struct context*, struct context*);
 #endif

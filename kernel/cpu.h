@@ -17,5 +17,5 @@ extern struct cpu cpus[NCPU];
 
 void push_off(void);
 void pop_off(void);
-
+void swtch(struct context*, struct context*);
 #endif

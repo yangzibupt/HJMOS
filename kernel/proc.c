@@ -93,9 +93,9 @@ void scheduler(void){
     while(1){
         intr_on();
         for(int i=0;i<NPROC;i++){
-            
+            acquire_lock(&procs[i].lock);
             if(procs[i].state==RUNNABLE){
-                acquire_lock(&procs[i].lock);
+                
                 myprintf("sche %d\n",i);
                 procs[i].state = RUNNING;
                 c->proc = &procs[i];
