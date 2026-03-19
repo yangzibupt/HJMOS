@@ -16,7 +16,7 @@ void kerneltrap(){
     if(scause == 0x8000000000000001L) {
         // 清除 SSIP，否则会反复触发
         w_sip(r_sip() & ~SIP_SSIP);
-        myprintf("timer interrupt: hartid=%d\n", r_tp());
+        // myprintf("timer interrupt: hartid=%d\n", r_tp());
     }
 }
 

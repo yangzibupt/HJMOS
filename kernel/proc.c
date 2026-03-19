@@ -1,6 +1,6 @@
 #include"proc.h"
 
-struct cpu cpus[NCPU];
+
 struct proc procs[NPROC];
 spinlock_t pid_lock;
 
@@ -11,14 +11,11 @@ int nextpid=1;
 
 
 
-
-struct cpu* mycpu(void){
-    return &cpus[r_tp()];
-}
 struct proc* myproc(void){
     struct cpu* cpu=mycpu();
     return cpu->proc;
 }
+
 //初始化进程的pid锁，为kstack分配空间并建立映射
 void init_proc(void){
     for(int i=0;i<NPROC;i++){
@@ -91,11 +88,15 @@ void forkret(void){
 void scheduler(void){
     struct cpu* c=mycpu();
     c->proc = 0;
+    c->int_ena = 0;
+    c->int_dep = 0;
     while(1){
         intr_on();
         for(int i=0;i<NPROC;i++){
-            acquire_lock(&procs[i].lock);
+            
             if(procs[i].state==RUNNABLE){
+                acquire_lock(&procs[i].lock);
+                myprintf("sche %d\n",i);
                 procs[i].state = RUNNING;
                 c->proc = &procs[i];
                 swtch(&c->context, &procs[i].context);

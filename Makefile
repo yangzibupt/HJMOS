@@ -21,6 +21,8 @@ OBJS := \
 	$(K)/proc.o\
 	$(K)/trampoline.o\
 	$(K)/swtch.o\
+	$(K)/cpu.o\
+	$(K)/context.o\
 	$(K)/test.o		
 
 QEMU := qemu-system-riscv64

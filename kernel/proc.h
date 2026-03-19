@@ -7,30 +7,13 @@
 #include"spinlock.h"
 #include"kmem.h"
 #include"trap.h"
-// 上下文切换保存的上下文
-struct context {
-    uint64 ra;
-    uint64 sp;
+#include"cpu.h"
 
-    uint64 s0;
-    uint64 s1;
-    uint64 s2;
-    uint64 s3;
-    uint64 s4;
-    uint64 s5;
-    uint64 s6;
-    uint64 s7;
-    uint64 s8;
-    uint64 s9;
-    uint64 s10;
-    uint64 s11;
-};
+// 上下文切换保存的上下文
+
 
 // 当前CPU状态
-struct cpu {
-    struct proc *proc;          // 存储当前cpu正在运行proc，可空
-    struct context context;     // 执行swtch()后跳转的上下文
-};
+
 
 extern struct cpu cpus[NCPU];
 
@@ -75,7 +58,6 @@ struct trapframe {
 
 enum procstate { UNUSED, USED, SLEEPING, RUNNABLE, RUNNING, ZOMBIE };
 
-
 struct proc {
     spinlock_t lock;
     //使用该进程时必须持有lock的字段
@@ -89,8 +71,6 @@ struct proc {
     struct trapframe *trapframe; // trapframe，供用户态trap时使用
     struct context context;      // 上下文
 };
-
-struct cpu* mycpu(void);
 struct proc* myproc(void);
 struct proc* proc_alloc(void);
 

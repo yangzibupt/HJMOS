@@ -38,6 +38,7 @@ void main(void){
         inited++;
         release_lock(&inited_lock);
     }
+    
     scheduler();
 
     while(1){}
