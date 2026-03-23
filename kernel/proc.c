@@ -1,0 +1,107 @@
+#include"proc.h"
+
+struct cpu cpus[NCPU];
+struct proc procs[NPROC];
+spinlock_t pid_lock;
+
+extern char trampoline[]; // trampoline.S
+extern void forkret(void);
+
+int nextpid=1;
+
+
+
+
+struct cpu* mycpu(void){
+    return &cpus[r_tp()];
+}
+struct proc* myproc(void){
+    struct cpu* cpu=mycpu();
+    return cpu->proc;
+}
+//初始化进程的pid锁，为kstack分配空间并建立映射
+void init_proc(void){
+    for(int i=0;i<NPROC;i++){
+        uint64 pa=(uint64)kmem_alloc();
+        if(pa==0) panic("kmem_alloc");
+        uint64 va=KSTACK(i);
+        procs[i].kstack=va;
+        init_range_pte(kl_pgtbl,va,pa,PGSIZE,PTE_W|PTE_R);
+    }
+    init_lock(&pid_lock);
+    for(int i=0;i<NPROC;i++){
+        init_lock(&procs[i].lock);
+    }
+}
+
+// 申请并映射进程页表，失败返回0 
+pagetable_t proc_pagetable(struct proc* proc){
+    pagetable_t user_pgtbl;
+    user_pgtbl = (pagetable_t)kmem_alloc();
+    if(user_pgtbl == 0)
+        return 0;
+    if(init_range_pte(user_pgtbl,TRAMPOLINE,(uint64)trampoline,PGSIZE,PTE_R|PTE_X)<0){
+        free_pgtbl_pte(user_pgtbl);
+        return 0;
+    }
+    if(init_range_pte(user_pgtbl,TRAPFRAME,(uint64)proc->trapframe,PGSIZE,PTE_R | PTE_W)<0){
+        unmap_leaf_pte(user_pgtbl);
+        free_pgtbl_pte(user_pgtbl);
+        return 0;
+    }
+    return user_pgtbl; 
+}
+//初始化state pid trapframe user_pgtbl context
+struct proc* proc_alloc(void){
+    for(int i=0;i<NPROC;i++){
+        acquire_lock(&procs[i].lock);
+        if(procs[i].state==UNUSED){
+            procs[i].state=USED;
+            acquire_lock(&pid_lock);
+            procs[i].pid=nextpid;
+            nextpid++;
+            release_lock(&pid_lock);
+            procs[i].trapframe = (struct trapframe*)kmem_alloc();
+            procs[i].user_pgtbl=proc_pagetable(&procs[i]);
+            memset(&procs[i].context,0,sizeof(struct context));
+            procs[i].context.ra=(uint64)forkret;
+            procs[i].context.sp=procs[i].kstack+PGSIZE;
+            return &procs[i];
+        }else
+            release_lock(&procs[i].lock);
+    }
+    return 0;
+}
+
+
+//初始化第一个进程（之后其他进程挂载到子进程）
+void init_userproc(void){
+    struct proc* p=proc_alloc();
+    p->state=RUNNABLE;
+    release_lock(&p->lock);
+}
+
+//fork返回，第一个进程的入口暂时设为这个
+void forkret(void){
+    release_lock(&myproc()->lock);
+    usertrapret();
+}
+
+//调度器
+void scheduler(void){
+    struct cpu* c=mycpu();
+    c->proc = 0;
+    while(1){
+        intr_on();
+        for(int i=0;i<NPROC;i++){
+            acquire_lock(&procs[i].lock);
+            if(procs[i].state==RUNNABLE){
+                procs[i].state = RUNNING;
+                c->proc = &procs[i];
+                swtch(&c->context, &procs[i].context);
+                c->proc = 0;
+            }
+            release_lock(&procs[i].lock);
+        }
+    }
+}

@@ -1,6 +1,4 @@
-#ifdef NCPU
-#define NCPU 8
-#endif
+
 
 .section .text           
 .global _entry       

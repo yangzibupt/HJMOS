@@ -8,17 +8,32 @@ U := user
 # 新增kernel/printf.o到编译列表
 OBJS := \
 	$(K)/entry.o \
+	$(K)/timer.o \
 	$(K)/start.o \
 	$(K)/main.o  \
 	$(K)/spinlock.o \
 	$(K)/myprintf.o \
 	$(K)/uart.o		\
-	$(K)/test.o
+	$(K)/string.o	\
+	$(K)/kmem.o		\
+	$(K)/vmem.o		\
+	$(K)/trap.o		\
+	$(K)/kernelvec.o\
+	$(K)/proc.o\
+	$(K)/trampoline.o\
+	$(K)/swtch.o\
+	$(K)/test.o		
 
 QEMU := qemu-system-riscv64
 
-CPUS ?= 8
+CPUS ?= 4
 QEMUOPTS := -machine virt -bios none -kernel $(K)/kernel -m 128M -nographic -smp $(CPUS)
+
+# QEMUOPTS := -machine virt -bios none -kernel kernel/kernel -m 128M -nographic -smp 8 -s -S -d int,guest_errors -D qemu.log
+
+QEMUOPTS_COMMON = -machine virt -bios none -kernel kernel/kernel -m 128M -nographic -smp $(CPUS)
+QEMUOPTS_LOG    = -d int,guest_errors -D qemu.log
+QEMUOPTS_GDB    = -s -S
 
 TOOLPREFIX := riscv64-unknown-elf-
 CC := $(TOOLPREFIX)gcc
@@ -55,3 +70,9 @@ qemu: $(K)/kernel
 
 clean:
 	rm -f $(K)/*.o $(K)/*.d $(K)/kernel $(K)/kernel.asm
+
+run:
+	$(QEMU) $(QEMUOPTS_COMMON) $(QEMUOPTS_LOG)
+
+debug:
+	$(QEMU) $(QEMUOPTS_COMMON) $(QEMUOPTS_LOG) $(QEMUOPTS_GDB)
