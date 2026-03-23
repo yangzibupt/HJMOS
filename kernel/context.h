@@ -19,5 +19,5 @@ struct context {
     uint64 s10;
     uint64 s11;
 };
-void swtch(struct context*, struct context*);
+
 #endif

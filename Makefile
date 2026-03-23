@@ -16,6 +16,7 @@ OBJS := \
 	$(K)/string.o	\
 	$(K)/kmem.o		\
 	$(K)/vmem.o		\
+	$(K)/uvmem.o\
 	$(K)/trap.o		\
 	$(K)/kernelvec.o\
 	$(K)/proc.o\
@@ -28,9 +29,7 @@ OBJS := \
 QEMU := qemu-system-riscv64
 
 CPUS ?= 4
-QEMUOPTS := -machine virt -bios none -kernel $(K)/kernel -m 128M -nographic -smp $(CPUS)
-
-# QEMUOPTS := -machine virt -bios none -kernel kernel/kernel -m 128M -nographic -smp 8 -s -S -d int,guest_errors -D qemu.log
+QEMUOPTS := -machine virt -bios none -kernel $(K)/kernel -m 128M -nographic -smp $(CPUS) -d int 2>qemu_int.log
 
 QEMUOPTS_COMMON = -machine virt -bios none -kernel kernel/kernel -m 128M -nographic -smp $(CPUS)
 QEMUOPTS_LOG    = -d int,guest_errors -D qemu.log
@@ -69,7 +68,7 @@ qemu: $(K)/kernel
 	$(QEMU) $(QEMUOPTS)
 
 clean:
-	rm -f $(K)/*.o $(K)/*.d $(K)/kernel $(K)/kernel.asm
+	rm -f $(K)/*.o $(K)/*.d $(K)/kernel $(K)/kernel.asm *.log
 
 run:
 	$(QEMU) $(QEMUOPTS_COMMON) $(QEMUOPTS_LOG)

@@ -249,8 +249,8 @@ static inline void w_satp(uint64 x)
   asm volatile("csrw satp, %0" : : "r" (x));
 }
 
-static inline uint64
-r_satp()
+//读取页表
+static inline uint64 r_satp()
 {
   uint64 x;
   asm volatile("csrr %0, satp" : "=r" (x) );

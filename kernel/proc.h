@@ -2,27 +2,20 @@
 #define PROC_H
 
 #include"riscv.h"
-#include"vmem.h"
+#include"uvmem.h"
 #include"myprintf.h"
 #include"spinlock.h"
 #include"kmem.h"
 #include"trap.h"
 #include"cpu.h"
 
-// 上下文切换保存的上下文
-
-
-// 当前CPU状态
-
-
-
-
+//
 struct trapframe {
-    uint64 kernel_satp;   // pagetable
-    uint64 kernel_sp;     // kstack
-    uint64 kernel_trap;   // usertrap()
-    uint64 epc;           // user的$pc
-    uint64 kernel_hartid; 
+    uint64 kernel_satp;   // 进程的页表
+    uint64 kernel_sp;     // 进程的栈顶
+    uint64 kernel_trap;   // user下一次trap时处理函数地址
+    uint64 epc;           // 保存user的$pc 
+    uint64 kernel_hartid; // hart的id
     uint64 ra;
     uint64 sp;
     uint64 gp;
@@ -32,7 +25,7 @@ struct trapframe {
     uint64 t2;
     uint64 s0;
     uint64 s1;
-    uint64 a0;
+    uint64 a0;  //112
     uint64 a1;
     uint64 a2;
     uint64 a3;
@@ -77,5 +70,5 @@ struct proc* proc_alloc(void);
 void init_proc(void);
 void init_userproc(void);
 void scheduler(void);
-void swtch(struct context*, struct context*);
+void yield(void);
 #endif

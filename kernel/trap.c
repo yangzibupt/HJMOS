@@ -3,25 +3,83 @@
 extern void kernelvec();
 
 
-
+extern char trampoline[], uservec[], userret[];
 void init_traphartid(void){ 
     w_stvec((uint64)kernelvec);
     w_sie(r_sie() | SIE_SSIE);
 }
 
 void kerneltrap(){
-    uint64 scause = r_scause();
-    // uint64 sepc = r_sepc();
-    // uint64 stval = r_stval();
-    if(scause == 0x8000000000000001L) {
-        // 清除 SSIP，否则会反复触发
-        w_sip(r_sip() & ~SIP_SSIP);
-        // myprintf("timer interrupt: hartid=%d\n", r_tp());
-    }
-}
 
+    uint64 scause = r_scause();
+    uint64 sepc = r_sepc();
+    uint64 stval= r_stval();
+    uint64 sstatus = r_sstatus();
+    if(scause == 0x8000000000000001L  ) {
+        // 清除 SSIP，否则会反复触发
+        myprintf("\ntimer form hartid: %d\n",r_tp());
+        w_sip(r_sip() & ~SIP_SSIP);   
+        if(myproc() != 0 && myproc()->state == RUNNING){
+            myprintf("yield\n");
+            yield();   
+        }
+            
+    }else{
+        myprintf("kerneltrap(): unexpected scause %p\n", scause);
+        myprintf("            sepc=%p stval=%p\n", sepc, stval);
+    }
+    w_sepc(sepc);
+    w_sstatus(sstatus);
+}
+void usertrap(void){
+    if(myproc()==0)
+        panic("usertrap");
+    if((r_sstatus() & SSTATUS_SPP) != 0)
+        panic("usertrap: not from user mode");
+    w_stvec((uint64)kernelvec);
+    struct proc *p = myproc();
+    p->trapframe->epc = r_sepc();
+    if(r_scause()==0x8000000000000001L){
+        w_sip(r_sip() & ~2);  
+        if(myproc() != 0 && myproc()->state == RUNNING){
+            myprintf("\n\nyield\n\n");
+            yield();   
+        }
+    }else{
+        myprintf("usertrap(): unexpected scause %p pid=%d\n", r_scause(), p->pid);
+        myprintf("            sepc=%p stval=%p\n", r_sepc(), r_stval());
+    } 
+    usertrapret();
+}
 void usertrapret(void)
 {
-    myprintf("get in usertrapret");
-    while(1){}
+    // while(1){}
+    // myprintf("get in usertrapret");
+    uint64 current_tp = r_tp();
+    if(current_tp > 8) { 
+        // 如果这里打印出 62，说明 tp 在内核态就已经脏了
+        myprintf("PANIC: tp is crazy before saving: %d\n", current_tp);
+    }
+
+    if(myproc()==0)
+        panic("usertrapret");
+    intr_off();
+    myproc()->trapframe->kernel_hartid=r_tp();
+    myproc()->trapframe->kernel_satp=r_satp();
+    myproc()->trapframe->kernel_sp=myproc()->kstack+PGSIZE;
+    myproc()->trapframe->kernel_trap=(uint64)usertrap;
+
+    w_stvec(TRAMPOLINE + (uservec - trampoline));
+
+    unsigned long x = r_sstatus();
+    x &= ~SSTATUS_SPP; // sret后去U态
+    x |= SSTATUS_SPIE; // U态开启中断
+    w_sstatus(x);
+    w_sepc(myproc()->trapframe->epc);
+    
+    uint64 satp=MAKE_SATP(myproc()->user_pgtbl);//myproc()->user_pgtbl作PPN位 ASID暂定为0 MODE位sv39
+    uint64 fn=TRAMPOLINE + (userret - trampoline);  //trampoline.S 中的userret()
+                                                    //这里为什么不能直接=userret呢，userret是链接器给出的物理地址，
+                                                    //而我们在vmem中将trampoline.S映射到TRAMPOLINE这页
+   ((void (*)(uint64,uint64))fn)(TRAPFRAME, satp);
 }

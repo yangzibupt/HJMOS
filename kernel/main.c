@@ -32,7 +32,6 @@ void main(void){
         while(inited==0){}
         turn_on_page();
         init_traphartid();
-
         __sync_synchronize();
         acquire_lock(&inited_lock);
         inited++;
