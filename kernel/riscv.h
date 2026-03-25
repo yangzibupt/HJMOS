@@ -323,10 +323,8 @@ static inline void intr_off()
   w_sstatus(r_sstatus() & ~SSTATUS_SIE);
 }
 
-// are device interrupts enabled?
-static inline int
-intr_get()
-{
+//设备是否处于中断状态
+static inline int intr_get(){
   uint64 x = r_sstatus();
   return (x & SSTATUS_SIE) != 0;
 }
