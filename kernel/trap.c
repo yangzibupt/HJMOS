@@ -55,11 +55,7 @@ void usertrapret(void)
 {
     // while(1){}
     // myprintf("get in usertrapret");
-    uint64 current_tp = r_tp();
-    if(current_tp > 8) { 
-        // 如果这里打印出 62，说明 tp 在内核态就已经脏了
-        myprintf("PANIC: tp is crazy before saving: %d\n", current_tp);
-    }
+
 
     if(myproc()==0)
         panic("usertrapret");
