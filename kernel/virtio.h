@@ -1,6 +1,27 @@
 #ifndef VIRTIO_H
 #define  VIRTIO_H
 
+#include"types.h"
+#include"riscv.h"
+#include"spinlock.h"
+#include"sleeplock.h"
+#include"fs.h"
+#include"plic.h"
+#include"myprintf.h"
+#include"string.h"
+
+struct buf {
+  int32 valid;   // has data been read from disk?
+  int32 disk;    // does disk "own" buf?
+  uint32 dev;
+  uint32 blockno;
+  struct sleeplock lock;
+  uint32 refcnt;
+  struct buf *prev; // LRU cache list
+  struct buf *next;
+  uint8 data[BSIZE];
+};
+
 //
 // virtio device definitions.
 // for both the mmio interface, and virtio descriptors.
@@ -50,35 +71,34 @@
 // must be a power of two.
 #define NUM 8
 
-// a single descriptor, from the spec.
+// 描述符
 struct virtq_desc {
-  uint64 addr;
-  uint32 len;
-  uint16 flags;
-  uint16 next;
+  uint64 addr;  //数据的起始地址
+  uint32 len;   //数据长度
+  uint16 flags; //标志位
+  uint16 next;  //下一个索引
 };
 #define VRING_DESC_F_NEXT  1 // chained with another descriptor
 #define VRING_DESC_F_WRITE 2 // device writes (vs read)
 
-// the (entire) avail ring, from the spec.
+//可用环，防止请求的地方
 struct virtq_avail {
-  uint16 flags; // always zero
-  uint16 idx;   // driver will write ring[idx] next
-  uint16 ring[NUM]; // descriptor numbers of chain heads
+  uint16 flags; // 标志位，通常为0
+  uint16 idx;   // 下一次要放任务的索引
+  uint16 ring[NUM]; // 指向描述符表的索引
   uint16 unused;
 };
 
-// one entry in the "used" ring, with which the
-// device tells the driver about completed requests.
+// 已经使用的环元素
 struct virtq_used_elem {
-  uint32 id;   // index of start of completed descriptor chain
-  uint32 len;
+  uint32 id;   //已经处理完的描述符链表首索引
+  uint32 len; //硬件实际写入的数据长度
 };
 
 struct virtq_used {
-  uint16 flags; // always zero
-  uint16 idx;   // device increments when it adds a ring[] entry
-  struct virtq_used_elem ring[NUM];
+  uint16 flags; // 标志位，通常为0
+  uint16 idx;   // 硬件没处理一个请求 ，idx+1
+  struct virtq_used_elem ring[NUM]; //存放处理完的元素
 };
 
 // these are specific to virtio block devices, e.g. disks,
@@ -87,14 +107,15 @@ struct virtq_used {
 #define VIRTIO_BLK_T_IN  0 // read the disk
 #define VIRTIO_BLK_T_OUT 1 // write the disk
 
-// the format of the first descriptor in a disk request.
-// to be followed by two more descriptors containing
-// the block, and a one-byte status.
+// virtio块设备协议的请求头
 struct virtio_blk_req {
-  uint32 type; // VIRTIO_BLK_T_IN or ..._OUT
-  uint32 reserved;
-  uint64 sector;
+  uint32 type;    // 操作类型
+  uint32 reserved;//保留字段
+  uint64 sector;  
 };
 
+void            virtio_disk_init(void);
+void            virtio_disk_rw(struct buf *, int);
+void            virtio_disk_intr(void);
 
 #endif

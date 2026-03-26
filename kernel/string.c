@@ -59,3 +59,19 @@ void* memmove(void *dst, const void *src, uint32 n){
 
   return dst;
 }
+int
+strlen(const char *s)
+{
+  int n;
+
+  for(n = 0; s[n]; n++)
+    ;
+  return n;
+}
+int strncmp(const char *p, const char *q, uint32 n){
+  while(n > 0 && *p && *p == *q)
+    n--, p++, q++;
+  if(n == 0)
+    return 0;
+  return (uint8)*p - (uint8)*q;
+}

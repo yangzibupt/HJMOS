@@ -8,6 +8,7 @@
 #include"string.h"
 #include"kmem.h"
 #include"proc.h"
+#include"plic.h"
 
 
 extern pagetable_t kl_pgtbl; 

@@ -27,6 +27,10 @@ KOBJS := \
 	$(K)/swtch.o\
 	$(K)/cpu.o\
 	$(K)/context.o\
+	$(K)/plic.o\
+	$(K)/virtio.o\
+	$(K)/sysproc.o\
+	$(K)/syscall.o\
 	$(K)/test.o
 
 UPROGS := \
@@ -49,7 +53,7 @@ LD := $(TOOLPREFIX)ld
 OBJDUMP := $(TOOLPREFIX)objdump
 OBJCOPY := $(TOOLPREFIX)objcopy
 
-CFLAGS_BASE := -Wall -Werror -O -MD
+CFLAGS_BASE := -Wall -Werror -O -MD 
 CFLAGS_BASE += -march=rv64gc -mabi=lp64
 CFLAGS_BASE += -mcmodel=medany
 CFLAGS_BASE += -ffreestanding -fno-common -nostdlib -nostartfiles

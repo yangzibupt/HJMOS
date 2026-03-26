@@ -86,17 +86,29 @@ unsigned char numloop_bin[] = {
     0x82, 0x80
 };
 //初始化第一个进程（之后其他进程挂载到子进程）
+extern void test();
+extern char ETEXT[];
 void init_userproc(void){
     myprintf("%d\n",sizeof(numloop_bin));
-    struct proc* p[4];
-    for(int i=0;i<3;i++){
+    struct proc* p[NPROC];
+    for(int i=0;i<NPROC;i++){
         p[i]=proc_alloc();
-        uvminit(p[i]->user_pgtbl,numloop_bin,sizeof(numloop_bin));
-        //调试用
-        init_pte(p[i]->user_pgtbl,UART0,UART0,PTE_R | PTE_W | PTE_U);
+        /**/init_range_pte(p[i]->user_pgtbl, UART0, UART0, PGSIZE, PTE_W|PTE_R|PTE_U);
+        /**/init_range_pte(p[i]->user_pgtbl, PLIC, PLIC, 0x400000, PTE_R|PTE_W|PTE_U);
+        /**/init_range_pte(p[i]->user_pgtbl, VIRTIO0, VIRTIO0, PGSIZE, PTE_R|PTE_W|PTE_U);
+        /**/init_range_pte(p[i]->user_pgtbl, KERNBASE, KERNBASE, (uint64)ETEXT-KERNBASE, PTE_X|PTE_R|PTE_U);
+        /**/init_range_pte(p[i]->user_pgtbl, (uint64)ETEXT, (uint64)ETEXT, PHYSTOP-(uint64)ETEXT, PTE_W|PTE_R|PTE_U);
+
+        // uvminit(p[i]->user_pgtbl,(uint8*)numloop_bin,sizeof(numloop_bin));
+
+        /**/char *ustack = kmem_alloc();
+        /**/memset(ustack, 0, PGSIZE);
+        /**/p[i]->trapframe->epc = (uint64)test;          
+        /**/p[i]->trapframe->sp  = (uint64)ustack + PGSIZE;
+
         p[i]->state=RUNNABLE;
-        p[i]->trapframe->epc=0;
-        p[i]->trapframe->sp=PGSIZE;//一页的栈空间
+        // p[i]->trapframe->epc=0;
+        // p[i]->trapframe->sp=PGSIZE;//一页的栈空间
         release_lock(&p[i]->lock);
     }
 }

@@ -1,4 +1,5 @@
 #include"sleeplock.h"
+#include"scheduler.h"
 
 void init_sleeplock(struct sleeplock *lk){
     init_lock(&lk->spinlock);

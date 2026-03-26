@@ -1,6 +1,7 @@
 #include"scheduler.h"
 extern struct proc procs[];
 //调度器
+extern void test();
 void scheduler(void){
     struct cpu* c=mycpu();
     c->proc = 0;
@@ -11,7 +12,7 @@ void scheduler(void){
         for(int i=0;i<NPROC;i++){
             acquire_lock(&procs[i].lock);
             if(procs[i].state==RUNNABLE){
-                myprintf("sche %d\n",i);
+                // myprintf("hart %d: 调度进程: %d\n",r_tp(),procs[i].pid);
                 procs[i].state = RUNNING;
                 c->proc = &procs[i];
                 swtch(&c->context, &procs[i].context);
@@ -40,6 +41,10 @@ void yield(void){
 
 //
 void sleep(void* chan,spinlock_t *lk){
+    if(myproc()==0){
+        myprintf("%d\n",r_tp());
+        panic("sleep proc=0");
+    }
     acquire_lock(&myproc()->lock);
     release_lock(lk);
     myproc()->chan=chan;

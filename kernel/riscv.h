@@ -302,24 +302,20 @@ r_mcounteren()
   return x;
 }
 
-// machine-mode cycle counter
-static inline uint64
-r_time()
-{
+
+static inline uint64 r_time(){
   uint64 x;
   asm volatile("csrr %0, time" : "=r" (x) );
   return x;
 }
 
 // 开中断
-static inline void intr_on()
-{
+static inline void intr_on(){
   w_sstatus(r_sstatus() | SSTATUS_SIE);
 }
 
 // 关中断
-static inline void intr_off()
-{
+static inline void intr_off(){
   w_sstatus(r_sstatus() & ~SSTATUS_SIE);
 }
 
@@ -328,34 +324,25 @@ static inline int intr_get(){
   uint64 x = r_sstatus();
   return (x & SSTATUS_SIE) != 0;
 }
-
-static inline uint64
-r_sp()
-{
+//读sp寄存器
+static inline uint64 r_sp(){
   uint64 x;
   asm volatile("mv %0, sp" : "=r" (x) );
   return x;
 }
 
-// read and write tp, the thread pointer, which holds
-// this core's hartid (core number), the index into cpus[].
-static inline uint64
-r_tp()
-{
+//读取tp寄存器，保存hartid
+static inline uint64 r_tp(){
   uint64 x;
   asm volatile("mv %0, tp" : "=r" (x) );
   return x;
 }
-
-static inline void 
-w_tp(uint64 x)
-{
+//写tp寄存器
+static inline void w_tp(uint64 x){
   asm volatile("mv tp, %0" : : "r" (x));
 }
-
-static inline uint64
-r_ra()
-{
+//读ra寄存器
+static inline uint64 r_ra(){
   uint64 x;
   asm volatile("mv %0, ra" : "=r" (x) );
   return x;

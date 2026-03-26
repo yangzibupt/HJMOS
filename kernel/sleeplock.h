@@ -2,7 +2,6 @@
 #define SLEEPLOCK_H
 
 #include"spinlock.h"
-#include"scheduler.h"
 #include"types.h"
 
 struct sleeplock {

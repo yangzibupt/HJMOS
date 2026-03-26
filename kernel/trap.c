@@ -6,16 +6,30 @@ extern void kernelvec();
 extern char trampoline[], uservec[], userret[];
 void init_traphartid(void){ 
     w_stvec((uint64)kernelvec);
-    w_sie(r_sie() | SIE_SSIE);
+    w_sie(r_sie() | SIE_SSIE | SIE_SEIE);
 }
-
+//返回1设备中断，0不是
+int devintr(uint64 scause){
+    if(scause==0x8000000000000009L){
+        int irq=plic_claim();
+        if(irq==VIRTIO0_IRQ){
+            virtio_disk_intr();
+        }
+        if(irq!=0)
+            plic_complete(irq);
+        return 1;
+    }
+    return 0;
+}
 void kerneltrap(){
 
     uint64 scause = r_scause();
     uint64 sepc = r_sepc();
     uint64 stval= r_stval();
     uint64 sstatus = r_sstatus();
-    if(scause == 0x8000000000000001L  ) {
+    if(devintr(scause)==1){
+
+    }else if(scause == 0x8000000000000001L  ) {
         // 清除 SSIP，否则会反复触发
         myprintf("\ntimer form hartid: %d\n",r_tp());
         w_sip(r_sip() & ~SIP_SSIP);   
@@ -25,8 +39,7 @@ void kerneltrap(){
         }
             
     }else{
-        myprintf("kerneltrap(): unexpected scause %p\n", scause);
-        myprintf("            sepc=%p stval=%p\n", sepc, stval);
+        myprintf("kerneltrap(): unexpected scause %p\n            sepc=%p stval=%p \n", scause, sepc, stval);
     }
     w_sepc(sepc);
     w_sstatus(sstatus);
@@ -39,12 +52,22 @@ void usertrap(void){
     w_stvec((uint64)kernelvec);
     struct proc *p = myproc();
     p->trapframe->epc = r_sepc();
-    if(r_scause()==0x8000000000000001L){
+    if (r_scause() == 8) {
+        p->trapframe->epc += 4;  // ecall 指令长度为 4，返回时跳过它
+        syscall();
+    }else if(r_scause()==0x8000000000000001L){
         w_sip(r_sip() & ~2);  
         if(myproc() != 0 && myproc()->state == RUNNING){
             myprintf("\n\nyield\n\n");
             yield();   
         }
+    }else if(r_scause()==0x8000000000000009L){
+        int irq=plic_claim();
+        if(irq==VIRTIO0_IRQ){
+            virtio_disk_intr();
+        }
+        if(irq!=0)
+            plic_complete(irq);
     }else{
         myprintf("usertrap(): unexpected scause %p pid=%d\n", r_scause(), p->pid);
         myprintf("            sepc=%p stval=%p\n", r_sepc(), r_stval());
