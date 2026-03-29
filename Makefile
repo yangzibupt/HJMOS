@@ -12,6 +12,7 @@ KOBJS := \
 	$(K)/start.o \
 	$(K)/main.o  \
 	$(K)/spinlock.o \
+	$(K)/sleeplock.o \
 	$(K)/myprintf.o \
 	$(K)/uart.o		\
 	$(K)/string.o	\
@@ -21,10 +22,15 @@ KOBJS := \
 	$(K)/trap.o		\
 	$(K)/kernelvec.o\
 	$(K)/proc.o\
+	$(K)/scheduler.o\
 	$(K)/trampoline.o\
 	$(K)/swtch.o\
 	$(K)/cpu.o\
 	$(K)/context.o\
+	$(K)/plic.o\
+	$(K)/virtio.o\
+	$(K)/sysproc.o\
+	$(K)/syscall.o\
 	$(K)/test.o
 
 UPROGS := \
@@ -47,24 +53,17 @@ LD := $(TOOLPREFIX)ld
 OBJDUMP := $(TOOLPREFIX)objdump
 OBJCOPY := $(TOOLPREFIX)objcopy
 
-# 基础编译选项（不含调试信息）
-CFLAGS_BASE := -Wall -Werror -O -MD
+CFLAGS_BASE := -Wall -Werror -O -MD 
 CFLAGS_BASE += -march=rv64gc -mabi=lp64
 CFLAGS_BASE += -mcmodel=medany
 CFLAGS_BASE += -ffreestanding -fno-common -nostdlib -nostartfiles
 CFLAGS_BASE += -fno-omit-frame-pointer -I.
 CFLAGS_BASE += -DNCPU=$(CPUS)
 
-# 默认不带调试信息
 CFLAGS := $(CFLAGS_BASE)
 
 LDFLAGS := -z max-page-size=4096
 
-# ============================================================
-# 核心思路：通过 DEBUG=1 控制是否加 -ggdb
-# 普通编译：make qemu        → 精简 ELF，无调试信息
-# 调试编译：make debug DEBUG=1 → 带调试信息
-# ============================================================
 ifdef DEBUG
   CFLAGS += -ggdb
 endif

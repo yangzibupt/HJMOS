@@ -56,7 +56,9 @@ struct proc {
     //使用该进程时必须持有lock的字段
     enum procstate state;        // proc状态
     int pid;                     // proc ID
-    
+    void* chan;                  // 唤醒通道
+    int killed;                  // 是否需要被回收
+    int xstate;                  // 退出返回值
     // 不需要持有lock的字段
     uint64 kstack;               // kstack虚拟地址 ，在内核态中使用的栈
     uint64 sz;                   // 记录普通用户已经拥有的空间
@@ -69,6 +71,5 @@ struct proc* proc_alloc(void);
 
 void init_proc(void);
 void init_userproc(void);
-void scheduler(void);
-void yield(void);
+
 #endif
