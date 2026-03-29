@@ -9,6 +9,6 @@
 
 void init_kmem(void);
 void kmem_free(uint64 pa);
-void* kmem_alloc(void);
+void *kmem_alloc(void);
 
 #endif

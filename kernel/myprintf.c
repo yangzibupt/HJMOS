@@ -1,116 +1,141 @@
-#include"myprintf.h"
-
+#include "myprintf.h"
 
 spinlock_t print_lock;
 
 int paniced;
-void init_printf(void){
+void init_printf(void)
+{
     init_lock(&print_lock);
-    paniced=0;
+    paniced = 0;
 }
 
-static void myput(char c, char **pp, char *end) {
-    if (*pp < end) {
+static void myput(char c, char **pp, char *end)
+{
+    if (*pp < end)
+    {
         **pp = c;
         (*pp)++;
     }
 }
 
-static void print_long_dec(long d, char **pp, char *end) {
+static void print_long_dec(long d, char **pp, char *end)
+{
     char buf[32];
     int i = 0;
     unsigned long x;
 
-    if (d < 0) {
+    if (d < 0)
+    {
         myput('-', pp, end);
-        x = (unsigned long)(-d);  
-    } else {
+        x = (unsigned long)(-d);
+    }
+    else
+    {
         x = (unsigned long)d;
     }
 
-    if (x == 0) {
+    if (x == 0)
+    {
         myput('0', pp, end);
         return;
     }
 
-    while (x > 0 && i < (int)sizeof(buf)) {
+    while (x > 0 && i < (int)sizeof(buf))
+    {
         buf[i++] = '0' + (x % 10);
         x /= 10;
     }
 
-    while (i > 0) {
+    while (i > 0)
+    {
         myput(buf[--i], pp, end);
     }
 }
 
-static void print_dec(int d, char **pp, char *end) {
+static void print_dec(int d, char **pp, char *end)
+{
     char buf[32];
     int i = 0;
     unsigned int x;
 
-    if (d < 0) {
+    if (d < 0)
+    {
         myput('-', pp, end);
         // 注意：这里没处理 INT_MIN 极端值，如果需要可以再专门处理
         x = (unsigned int)(-d);
-    } else {
+    }
+    else
+    {
         x = (unsigned int)d;
     }
 
-    if (x == 0) {
+    if (x == 0)
+    {
         myput('0', pp, end);
         return;
     }
 
-    while (x > 0 && i < (int)sizeof(buf)) {
+    while (x > 0 && i < (int)sizeof(buf))
+    {
         buf[i++] = '0' + (x % 10);
         x /= 10;
     }
 
-    while (i > 0) {
+    while (i > 0)
+    {
         myput(buf[--i], pp, end);
     }
 }
 
-static void print_udec(unsigned int x, char **pp, char *end) {
+static void print_udec(unsigned int x, char **pp, char *end)
+{
     char buf[32];
     int i = 0;
 
-    if (x == 0) {
+    if (x == 0)
+    {
         myput('0', pp, end);
         return;
     }
 
-    while (x > 0 && i < (int)sizeof(buf)) {
+    while (x > 0 && i < (int)sizeof(buf))
+    {
         buf[i++] = '0' + (x % 10);
         x /= 10;
     }
 
-    while (i > 0) {
+    while (i > 0)
+    {
         myput(buf[--i], pp, end);
     }
 }
 
-static void print_hex(unsigned long x, char **pp, char *end) {
+static void print_hex(unsigned long x, char **pp, char *end)
+{
     char buf[32];
     int i = 0;
     const char *digits = "0123456789abcdef";
 
-    if (x == 0) {
+    if (x == 0)
+    {
         myput('0', pp, end);
         return;
     }
 
-    while (x > 0 && i < (int)sizeof(buf)) {
+    while (x > 0 && i < (int)sizeof(buf))
+    {
         buf[i++] = digits[x & 0xf];
         x >>= 4;
     }
 
-    while (i > 0) {
+    while (i > 0)
+    {
         myput(buf[--i], pp, end);
     }
 }
 
-static void print_ptr(void *pval, char **pp, char *end) {
+static void print_ptr(void *pval, char **pp, char *end)
+{
     unsigned long x = (unsigned long)pval;
     const char *digits = "0123456789abcdef";
     int i;
@@ -120,28 +145,35 @@ static void print_ptr(void *pval, char **pp, char *end) {
     myput('x', pp, end);
 
     // 打印固定宽度：64 位地址 => 16 个十六进制数
-    for (i = (int)(sizeof(unsigned long) * 2) - 1; i >= 0; i--) {
+    for (i = (int)(sizeof(unsigned long) * 2) - 1; i >= 0; i--)
+    {
         buf[i] = digits[x & 0xf];
         x >>= 4;
     }
-    for (i = 0; i < (int)(sizeof(unsigned long) * 2); i++) {
+    for (i = 0; i < (int)(sizeof(unsigned long) * 2); i++)
+    {
         myput(buf[i], pp, end);
     }
 }
 
-static void print_str(const char *s, char **pp, char *end) {
+static void print_str(const char *s, char **pp, char *end)
+{
     if (s == 0)
         s = "(null)";
-    while (*s) {
+    while (*s)
+    {
         myput(*s++, pp, end);
     }
 }
 
-
-//printf 早期版
-int myprintf(const char *fmt, ...) {
-    if(paniced){
-        while(1){}
+// printf 早期版
+int myprintf(const char *fmt, ...)
+{
+    if (paniced)
+    {
+        while (1)
+        {
+        }
     }
     va_list args;
     va_start(args, fmt);
@@ -150,33 +182,42 @@ int myprintf(const char *fmt, ...) {
     char *p = buf;
     char *end = buf + sizeof(buf) - 1;
     acquire_lock(&print_lock);
-    for (int i = 0; fmt[i] != '\0'; i++) {
-        if (fmt[i] != '%') {
+    for (int i = 0; fmt[i] != '\0'; i++)
+    {
+        if (fmt[i] != '%')
+        {
             myput(fmt[i], &p, end);
             continue;
         }
 
         i++;
         char c = fmt[i];
-        if (c == '\0') {
+        if (c == '\0')
+        {
             myput('%', &p, end);
             break;
         }
 
         // 处理长度修饰符 'l'
-        if (c == 'l') {
+        if (c == 'l')
+        {
             char next = fmt[i + 1];
-            if (next == 'd') {
-                i++;  // 吃掉 'd'
+            if (next == 'd')
+            {
+                i++; // 吃掉 'd'
                 long ld = va_arg(args, long);
                 print_long_dec(ld, &p, end);
                 continue;
-            } else if (next == 'x') {
-                i++;  // 已经写过的 %lx
+            }
+            else if (next == 'x')
+            {
+                i++; // 已经写过的 %lx
                 unsigned long xl = va_arg(args, unsigned long);
                 print_hex(xl, &p, end);
                 continue;
-            } else {
+            }
+            else
+            {
                 // 不支持的 "%l?"，就原样输出
                 myput('%', &p, end);
                 myput('l', &p, end);
@@ -186,38 +227,46 @@ int myprintf(const char *fmt, ...) {
             }
         }
 
-        switch (c) {
-        case 'd': {
+        switch (c)
+        {
+        case 'd':
+        {
             int d = va_arg(args, int);
             print_dec(d, &p, end);
             break;
         }
-        case 'u': {
+        case 'u':
+        {
             unsigned int u = va_arg(args, unsigned int);
             print_udec(u, &p, end);
             break;
         }
-        case 'x': {
+        case 'x':
+        {
             unsigned int x = va_arg(args, unsigned int);
             print_hex((unsigned long)x, &p, end);
             break;
         }
-        case 'p': {
+        case 'p':
+        {
             void *ptr = va_arg(args, void *);
             print_ptr(ptr, &p, end);
             break;
         }
-        case 's': {
+        case 's':
+        {
             const char *s = va_arg(args, const char *);
             print_str(s, &p, end);
             break;
         }
-        case 'c': {
+        case 'c':
+        {
             int ch = va_arg(args, int);
             myput((char)ch, &p, end);
             break;
         }
-        case '%': {
+        case '%':
+        {
             myput('%', &p, end);
             break;
         }
@@ -234,9 +283,12 @@ int myprintf(const char *fmt, ...) {
     return 0;
 }
 
-void panic(char* s){
-    paniced=1;
+void panic(char *s)
+{
+    paniced = 1;
     acquire_lock(&print_lock);
     sys_uart_puts(s);
-    while(1){}
+    while (1)
+    {
+    }
 }

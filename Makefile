@@ -31,6 +31,7 @@ KOBJS := \
 	$(K)/virtio.o\
 	$(K)/sysproc.o\
 	$(K)/syscall.o\
+	$(K)/bcache.o\
 	$(K)/test.o
 
 UPROGS := \

@@ -1,77 +1,95 @@
-#include"trap.h"
+#include "trap.h"
 
 extern void kernelvec();
 
-
 extern char trampoline[], uservec[], userret[];
-void init_traphartid(void){ 
+void init_traphartid(void)
+{
     w_stvec((uint64)kernelvec);
     w_sie(r_sie() | SIE_SSIE | SIE_SEIE);
 }
-//返回1设备中断，0不是
-int devintr(uint64 scause){
-    if(scause==0x8000000000000009L){
-        int irq=plic_claim();
-        if(irq==VIRTIO0_IRQ){
+// 返回1设备中断，0不是
+int devintr(uint64 scause)
+{
+    if (scause == 0x8000000000000009L)
+    {
+        int irq = plic_claim();
+        if (irq == VIRTIO0_IRQ)
+        {
             virtio_disk_intr();
         }
-        if(irq!=0)
+        if (irq != 0)
             plic_complete(irq);
         return 1;
     }
     return 0;
 }
-void kerneltrap(){
+void kerneltrap()
+{
 
     uint64 scause = r_scause();
     uint64 sepc = r_sepc();
-    uint64 stval= r_stval();
+    uint64 stval = r_stval();
     uint64 sstatus = r_sstatus();
-    if(devintr(scause)==1){
-
-    }else if(scause == 0x8000000000000001L  ) {
+    if (devintr(scause) == 1)
+    {
+    }
+    else if (scause == 0x8000000000000001L)
+    {
         // 清除 SSIP，否则会反复触发
-        myprintf("\ntimer form hartid: %d\n",r_tp());
-        w_sip(r_sip() & ~SIP_SSIP);   
-        if(myproc() != 0 && myproc()->state == RUNNING){
+        myprintf("\ntimer form hartid: %d\n", r_tp());
+        w_sip(r_sip() & ~SIP_SSIP);
+        if (myproc() != 0 && myproc()->state == RUNNING)
+        {
             myprintf("yield\n");
-            yield();   
+            yield();
         }
-            
-    }else{
+    }
+    else
+    {
         myprintf("kerneltrap(): unexpected scause %p\n            sepc=%p stval=%p \n", scause, sepc, stval);
     }
     w_sepc(sepc);
     w_sstatus(sstatus);
 }
-void usertrap(void){
-    if(myproc()==0)
+void usertrap(void)
+{
+    if (myproc() == 0)
         panic("usertrap");
-    if((r_sstatus() & SSTATUS_SPP) != 0)
+    if ((r_sstatus() & SSTATUS_SPP) != 0)
         panic("usertrap: not from user mode");
     w_stvec((uint64)kernelvec);
     struct proc *p = myproc();
     p->trapframe->epc = r_sepc();
-    if (r_scause() == 8) {
-        p->trapframe->epc += 4;  // ecall 指令长度为 4，返回时跳过它
+    if (r_scause() == 8)
+    {
+        p->trapframe->epc += 4; // ecall 指令长度为 4，返回时跳过它
         syscall();
-    }else if(r_scause()==0x8000000000000001L){
-        w_sip(r_sip() & ~2);  
-        if(myproc() != 0 && myproc()->state == RUNNING){
+    }
+    else if (r_scause() == 0x8000000000000001L)
+    {
+        w_sip(r_sip() & ~2);
+        if (myproc() != 0 && myproc()->state == RUNNING)
+        {
             myprintf("\n\nyield\n\n");
-            yield();   
+            yield();
         }
-    }else if(r_scause()==0x8000000000000009L){
-        int irq=plic_claim();
-        if(irq==VIRTIO0_IRQ){
+    }
+    else if (r_scause() == 0x8000000000000009L)
+    {
+        int irq = plic_claim();
+        if (irq == VIRTIO0_IRQ)
+        {
             virtio_disk_intr();
         }
-        if(irq!=0)
+        if (irq != 0)
             plic_complete(irq);
-    }else{
+    }
+    else
+    {
         myprintf("usertrap(): unexpected scause %p pid=%d\n", r_scause(), p->pid);
         myprintf("            sepc=%p stval=%p\n", r_sepc(), r_stval());
-    } 
+    }
     usertrapret();
 }
 void usertrapret(void)
@@ -79,14 +97,13 @@ void usertrapret(void)
     // while(1){}
     // myprintf("get in usertrapret");
 
-
-    if(myproc()==0)
+    if (myproc() == 0)
         panic("usertrapret");
     intr_off();
-    myproc()->trapframe->kernel_hartid=r_tp();
-    myproc()->trapframe->kernel_satp=r_satp();
-    myproc()->trapframe->kernel_sp=myproc()->kstack+PGSIZE;
-    myproc()->trapframe->kernel_trap=(uint64)usertrap;
+    myproc()->trapframe->kernel_hartid = r_tp();
+    myproc()->trapframe->kernel_satp = r_satp();
+    myproc()->trapframe->kernel_sp = myproc()->kstack + PGSIZE;
+    myproc()->trapframe->kernel_trap = (uint64)usertrap;
 
     w_stvec(TRAMPOLINE + (uservec - trampoline));
 
@@ -95,10 +112,10 @@ void usertrapret(void)
     x |= SSTATUS_SPIE; // U态开启中断
     w_sstatus(x);
     w_sepc(myproc()->trapframe->epc);
-    
-    uint64 satp=MAKE_SATP(myproc()->user_pgtbl);//myproc()->user_pgtbl作PPN位 ASID暂定为0 MODE位sv39
-    uint64 fn=TRAMPOLINE + (userret - trampoline);  //trampoline.S 中的userret()
-                                                    //这里为什么不能直接=userret呢，userret是链接器给出的物理地址，
-                                                    //而我们在vmem中将trampoline.S映射到TRAMPOLINE这页
-   ((void (*)(uint64,uint64))fn)(TRAPFRAME, satp);
+
+    uint64 satp = MAKE_SATP(myproc()->user_pgtbl);   // myproc()->user_pgtbl作PPN位 ASID暂定为0 MODE位sv39
+    uint64 fn = TRAMPOLINE + (userret - trampoline); // trampoline.S 中的userret()
+                                                     // 这里为什么不能直接=userret呢，userret是链接器给出的物理地址，
+                                                     // 而我们在vmem中将trampoline.S映射到TRAMPOLINE这页
+    ((void (*)(uint64, uint64))fn)(TRAPFRAME, satp);
 }

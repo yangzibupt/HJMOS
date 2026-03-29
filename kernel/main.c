@@ -1,21 +1,24 @@
-//内核逻辑层入口，目前先测试打印能力
-#include"types.h"
+// 内核逻辑层入口，目前先测试打印能力
+#include "types.h"
 #include "spinlock.h"
 #include "riscv.h"
-#include<stdarg.h>
-#include"uart.h"
-#include"kmem.h"
-#include"vmem.h"
-#include"myprintf.h"
-#include"trap.h"
-#include"proc.h"
-#include"virtio.h"
+#include <stdarg.h>
+#include "uart.h"
+#include "kmem.h"
+#include "vmem.h"
+#include "myprintf.h"
+#include "trap.h"
+#include "proc.h"
+#include "virtio.h"
 
+extern void bcache_init();
 
 volatile int32 inited = 0;
 spinlock_t inited_lock;
-void main(void){
-    if(r_tp()==0){//boot hart需要初始化的
+void main(void)
+{
+    if (r_tp() == 0)
+    { // boot hart需要初始化的
         init_uart();
         init_printf();
         init_kmem();
@@ -26,14 +29,19 @@ void main(void){
         plicinit();
         plicinithart();
         virtio_disk_init();
+        bcache_init();
         init_userproc();
         __sync_synchronize();
         init_lock(&inited_lock);
         acquire_lock(&inited_lock);
         inited++;
         release_lock(&inited_lock);
-    }else{
-        while(inited==0){}
+    }
+    else
+    {
+        while (inited == 0)
+        {
+        }
         turn_on_page();
         init_traphartid();
         plicinithart();
@@ -42,9 +50,10 @@ void main(void){
         inited++;
         release_lock(&inited_lock);
     }
-    
+
     scheduler();
 
-    while(1){}
-
+    while (1)
+    {
+    }
 }
