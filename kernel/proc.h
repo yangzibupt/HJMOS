@@ -2,7 +2,7 @@
 #define PROC_H
 
 #include "riscv.h"
-#include "uvmem.h"
+#include "vmem.h"
 #include "myprintf.h"
 #include "spinlock.h"
 #include "kmem.h"
@@ -77,11 +77,13 @@ struct proc
     pagetable_t user_pgtbl;      // 用户态中使用的页表
     struct trapframe *trapframe; // trapframe，供用户态trap时使用
     struct context context;      // 上下文
+    struct inode *cwd;
 };
 struct proc *myproc(void);
 struct proc *proc_alloc(void);
 
 void init_proc(void);
 void init_userproc(void);
+pagetable_t proc_pagetable(struct proc *proc);
 
 #endif

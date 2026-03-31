@@ -3,8 +3,6 @@
 // 在kernel.ld定义
 // 这种写法的意思是告诉编译器有END这个位置，但不为END分配空间
 
-extern int myprintf(char *fmt, ...);
-
 extern char END[];
 
 struct list
@@ -34,10 +32,8 @@ void kmem_free(uint64 pa)
 {
     if ((pa % PGSIZE != 0) || (pa < (uint64)END) || (pa > PHYSTOP))
     {
-        sys_uart_puts("kmem_free");
-        while (1)
-        {
-        }
+        myprintf("\n%p\n", pa);
+        panic("panic:kmem_free");
     }
     struct list *node = (struct list *)memset((void *)pa, PATTERN, PGSIZE);
     acquire_lock(&list_lock);

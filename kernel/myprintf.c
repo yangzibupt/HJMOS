@@ -178,7 +178,7 @@ int myprintf(const char *fmt, ...)
     va_list args;
     va_start(args, fmt);
 
-    char buf[256];
+    char buf[1024];
     char *p = buf;
     char *end = buf + sizeof(buf) - 1;
     acquire_lock(&print_lock);
@@ -281,6 +281,25 @@ int myprintf(const char *fmt, ...)
     va_end(args);
     release_lock(&print_lock);
     return 0;
+}
+
+void printlogo(void)
+{
+    myprintf(
+        "+=============================================+\n"
+        "|                                             |\n"
+        "|    _       _                                |\n"
+        "|   | |     (_)                               |\n"
+        "|   | |__    _  _ __ ___    ___   ___         |\n"
+        "|   | '_ \\  | || '_ ` _ \\  / _ \\ / __|        |\n"
+        "|   | | | | | || | | | | || (_) |\\__ \\        |\n"
+        "|   |_| |_| | ||_| |_| |_| \\___/ |___/        |\n"
+        "|          _/ |                               |\n"
+        "|         |__/                                |\n"
+        "|                                             |\n"
+        "+---------------------------------------------+\n"
+        "|          Welcome to HJMOS System            |\n"
+        "+=============================================+\n");
 }
 
 void panic(char *s)

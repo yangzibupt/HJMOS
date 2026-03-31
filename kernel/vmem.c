@@ -10,13 +10,11 @@ void init_vmem(void)
     kl_pgtbl = (pagetable_t)kmem_alloc();
     if (kl_pgtbl == 0)
     {
-        myprintf("alloc kernel page failed\n");
-        while (1)
-        {
-        }
+        panic("alloc kernel page failed\n");
     }
     init_range_pte(kl_pgtbl, UART0, UART0, PGSIZE, PTE_W | PTE_R);
     init_range_pte(kl_pgtbl, PLIC, PLIC, 0x400000, PTE_R | PTE_W);
+    init_range_pte(kl_pgtbl, FLASH_BASE, FLASH_BASE, FLASH_SIZE, PTE_R);
     init_range_pte(kl_pgtbl, VIRTIO0, VIRTIO0, PGSIZE, PTE_R | PTE_W);
     init_range_pte(kl_pgtbl, KERNBASE, KERNBASE, (uint64)ETEXT - KERNBASE, PTE_X | PTE_R);
     init_range_pte(kl_pgtbl, (uint64)ETEXT, (uint64)ETEXT, PHYSTOP - (uint64)ETEXT, PTE_W | PTE_R);
@@ -101,6 +99,96 @@ void turn_on_page(void)
     sfence_vma();
 }
 
+// 查询用户页表中 va 对应的物理地址，返回 0 表示未映射
+uint64 walkaddr(pagetable_t pagetable, uint64 va)
+{
+    pte_t *pte;
+
+    if (va >= MAXVA)
+        return 0;
+
+    pte = find_pte(pagetable, va);
+    if (pte == 0)
+        return 0;
+    if ((*pte & PTE_V) == 0)
+        return 0;
+    if ((*pte & PTE_U) == 0)
+        return 0;
+
+    return PTE2PA(*pte);
+}
+
+void uvminit(pagetable_t pagetable, uint8 *src, uint32 sz)
+{
+    if (sz > PGSIZE)
+        panic("uvminit: large src");
+    void *mem = kmem_alloc();
+    memset(mem, 0, PGSIZE);
+    init_pte(pagetable, 0, (uint64)mem, PTE_W | PTE_R | PTE_X | PTE_U);
+    memmove(mem, src, sz);
+}
+
+// 扩展用户虚拟内存从 oldsz 到 newsz，为新页面分配物理内存并建立映射
+uint64 uvmalloc(pagetable_t pagetable, uint64 oldsz, uint64 newsz, int perm)
+{
+    uint64 a;
+    char *mem;
+
+    if (newsz < oldsz)
+        return oldsz;
+
+    oldsz = PGROUNDUP(oldsz);
+    for (a = oldsz; a < newsz; a += PGSIZE)
+    {
+        mem = (char *)kmem_alloc();
+        if (mem == 0)
+        {
+            // 分配失败：理想情况下应回退已分配的页面，这里简化处理
+            return 0;
+        }
+        memset(mem, 0, PGSIZE);
+        if (init_pte(pagetable, a, (uint64)mem, perm | PTE_R | PTE_U) < 0)
+        {
+            kmem_free((uint64)mem);
+            return 0;
+        }
+    }
+    return newsz;
+}
+
+// 清除虚拟地址 va 所在页面的 PTE_U 位（用于创建 guard page）
+void uvmclear(pagetable_t pagetable, uint64 va)
+{
+    pte_t *pte;
+    pte = find_pte(pagetable, va);
+    if (pte == 0)
+        panic("uvmclear");
+    *pte &= ~PTE_U;
+}
+
+// 从内核空间向用户页表中的目标虚拟地址拷贝数据
+int copyout(pagetable_t pagetable, uint64 dstva, char *src, uint64 len)
+{
+    uint64 n, va0, pa0;
+
+    while (len > 0)
+    {
+        va0 = PGROUNDDOWN(dstva);
+        pa0 = walkaddr(pagetable, va0);
+        if (pa0 == 0)
+            return -1;
+        n = PGSIZE - (dstva - va0);
+        if (n > len)
+            n = len;
+        memmove((void *)(pa0 + (dstva - va0)), src, n);
+
+        len -= n;
+        src += n;
+        dstva = va0 + PGSIZE;
+    }
+    return 0;
+}
+
 // 仅用于调试:打印虚拟地址对应的页表项
 pte_t *find_pte(pagetable_t pagetable, uint64 va)
 {
@@ -115,4 +203,65 @@ pte_t *find_pte(pagetable_t pagetable, uint64 va)
             return 0;
     }
     return &pagetable[PX(0, va)];
+}
+
+int copyin(pagetable_t pagetable, char *dst, uint64 srcva, uint64 len)
+{
+    uint64 n, va0, pa0;
+
+    while (len > 0)
+    {
+        va0 = PGROUNDDOWN(srcva);
+        pa0 = walkaddr(pagetable, va0);
+        if (pa0 == 0)
+            return -1;
+        n = PGSIZE - (srcva - va0);
+        if (n > len)
+            n = len;
+        memmove(dst, (void *)(pa0 + (srcva - va0)), n);
+
+        len -= n;
+        dst += n;
+        srcva = va0 + PGSIZE;
+    }
+    return 0;
+}
+// 从用户页表中的 srcva 拷贝字符串到内核 dst，最多拷贝 max 字节（含 '\0'）
+int copyinstr(pagetable_t pagetable, char *dst, uint64 srcva, uint64 max)
+{
+    uint64 n, va0, pa0;
+    int got_null = 0;
+
+    while (got_null == 0 && max > 0)
+    {
+        va0 = PGROUNDDOWN(srcva);
+        pa0 = walkaddr(pagetable, va0);
+        if (pa0 == 0)
+            return -1;
+        // 本页中从 srcva 开始还剩多少字节
+        n = PGSIZE - (srcva - va0);
+        if (n > max)
+            n = max;
+        char *p = (char *)(pa0 + (srcva - va0));
+        while (n > 0)
+        {
+            *dst = *p;
+            if (*p == '\0')
+            {
+                got_null = 1;
+                break;
+            }
+            n--;
+            max--;
+            p++;
+            dst++;
+        }
+
+        srcva = va0 + PGSIZE;
+    }
+
+    if (got_null)
+        return 0;
+    else
+        return -1;
 }

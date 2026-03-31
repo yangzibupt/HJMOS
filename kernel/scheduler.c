@@ -38,6 +38,7 @@ void sched(void)
 // 进程主动放弃
 void yield(void)
 {
+
     struct proc *p = myproc();
     acquire_lock(&p->lock);
     p->state = RUNNABLE;

@@ -37,11 +37,9 @@ void kerneltrap()
     else if (scause == 0x8000000000000001L)
     {
         // 清除 SSIP，否则会反复触发
-        myprintf("\ntimer form hartid: %d\n", r_tp());
         w_sip(r_sip() & ~SIP_SSIP);
         if (myproc() != 0 && myproc()->state == RUNNING)
         {
-            myprintf("yield\n");
             yield();
         }
     }
@@ -71,7 +69,6 @@ void usertrap(void)
         w_sip(r_sip() & ~2);
         if (myproc() != 0 && myproc()->state == RUNNING)
         {
-            myprintf("\n\nyield\n\n");
             yield();
         }
     }

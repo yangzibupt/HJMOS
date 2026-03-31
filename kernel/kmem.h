@@ -6,6 +6,7 @@
 #include "spinlock.h"
 #include "string.h"
 #include "uart.h"
+#include "myprintf.h"
 
 void init_kmem(void);
 void kmem_free(uint64 pa);
