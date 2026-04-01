@@ -1,18 +1,21 @@
 #include "kernel/myprintf.h"
 #include "kernel/types.h"
-
+#include "lib.h"
 int main()
 {
-
-    char *s = "111";
-    asm volatile(
-        "mv a0, %0\n"
-        "li a7, 1\n"
-        "ecall\n"
-        :
-        : "r"(s)
-        : "a0", "a7", "memory");
-    while (1)
+    int pid = fork();
+    if (pid == 0)
     {
+        // 子进程
+        print("I am child\n");
+        exit();
     }
+    else
+    {
+        // 父进程
+        print("I am father!\n");
+        wait();
+        print("child done\n");
+    }
+    exit();
 }

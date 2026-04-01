@@ -60,10 +60,14 @@ int argstr(int n, char *buf, int max)
 extern uint64 sys_exec(void);
 extern uint64 sys_exit(void);
 extern uint64 sys_print(void);
+extern uint64 sys_fork(void);
+extern uint64 sys_wait(void);
 static uint64 (*syscalls[])(void) = {
     [SYS_exec] sys_exec,
     [SYS_exit] sys_exit,
     [SYS_print] sys_print,
+    [SYS_fork] sys_fork,
+    [SYS_wait] sys_wait,
 };
 
 void syscall(void)

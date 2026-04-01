@@ -117,53 +117,20 @@ uint64 walkaddr(pagetable_t pagetable, uint64 va)
 
     return PTE2PA(*pte);
 }
-
-void uvminit(pagetable_t pagetable, uint8 *src, uint32 sz)
+// 打印虚拟地址对应的页表项
+pte_t *find_pte(pagetable_t pagetable, uint64 va)
 {
-    if (sz > PGSIZE)
-        panic("uvminit: large src");
-    void *mem = kmem_alloc();
-    memset(mem, 0, PGSIZE);
-    init_pte(pagetable, 0, (uint64)mem, PTE_W | PTE_R | PTE_X | PTE_U);
-    memmove(mem, src, sz);
-}
-
-// 扩展用户虚拟内存从 oldsz 到 newsz，为新页面分配物理内存并建立映射
-uint64 uvmalloc(pagetable_t pagetable, uint64 oldsz, uint64 newsz, int perm)
-{
-    uint64 a;
-    char *mem;
-
-    if (newsz < oldsz)
-        return oldsz;
-
-    oldsz = PGROUNDUP(oldsz);
-    for (a = oldsz; a < newsz; a += PGSIZE)
+    for (int level = 2; level > 0; level--)
     {
-        mem = (char *)kmem_alloc();
-        if (mem == 0)
+        pte_t *pte_p = &pagetable[PX(level, va)];
+        if (*pte_p & PTE_V)
         {
-            // 分配失败：理想情况下应回退已分配的页面，这里简化处理
-            return 0;
+            pagetable = (pagetable_t)PTE2PA(*pte_p);
         }
-        memset(mem, 0, PGSIZE);
-        if (init_pte(pagetable, a, (uint64)mem, perm | PTE_R | PTE_U) < 0)
-        {
-            kmem_free((uint64)mem);
+        else
             return 0;
-        }
     }
-    return newsz;
-}
-
-// 清除虚拟地址 va 所在页面的 PTE_U 位（用于创建 guard page）
-void uvmclear(pagetable_t pagetable, uint64 va)
-{
-    pte_t *pte;
-    pte = find_pte(pagetable, va);
-    if (pte == 0)
-        panic("uvmclear");
-    *pte &= ~PTE_U;
+    return &pagetable[PX(0, va)];
 }
 
 // 从内核空间向用户页表中的目标虚拟地址拷贝数据
@@ -187,22 +154,6 @@ int copyout(pagetable_t pagetable, uint64 dstva, char *src, uint64 len)
         dstva = va0 + PGSIZE;
     }
     return 0;
-}
-
-// 仅用于调试:打印虚拟地址对应的页表项
-pte_t *find_pte(pagetable_t pagetable, uint64 va)
-{
-    for (int level = 2; level > 0; level--)
-    {
-        pte_t *pte_p = &pagetable[PX(level, va)];
-        if (*pte_p & PTE_V)
-        {
-            pagetable = (pagetable_t)PTE2PA(*pte_p);
-        }
-        else
-            return 0;
-    }
-    return &pagetable[PX(0, va)];
 }
 
 int copyin(pagetable_t pagetable, char *dst, uint64 srcva, uint64 len)

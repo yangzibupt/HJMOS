@@ -99,6 +99,7 @@ int exec(char *name, char **argv)
         if (flash_loadseg(pagetable, ph.vaddr, flash_addr, ph.off, ph.filesz) < 0)
             goto bad;
     }
+    // 每个exec先分配2个页表
     sz = PGROUNDUP(sz);
     {
         uint64 sz1;

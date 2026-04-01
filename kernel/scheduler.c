@@ -42,6 +42,7 @@ void yield(void)
     struct proc *p = myproc();
     acquire_lock(&p->lock);
     p->state = RUNNABLE;
+    myprintf("yield: pid=%d", p->pid);
     sched();
     release_lock(&p->lock);
 }

@@ -1,13 +1,12 @@
 #include "proc.h"
 
-struct proc procs[NPROC];
-spinlock_t pid_lock;
-
 extern char trampoline[]; // trampoline.S
 extern void forkret(void);
 
 int nextpid = 1;
-
+struct proc procs[NPROC];
+spinlock_t pid_lock;
+spinlock_t wait_lock;
 struct proc *myproc(void)
 {
     struct cpu *cpu = mycpu();
@@ -27,6 +26,7 @@ void init_proc(void)
         init_range_pte(kl_pgtbl, va, pa, PGSIZE, PTE_W | PTE_R);
     }
     init_lock(&pid_lock);
+    init_lock(&wait_lock);
     for (int i = 0; i < NPROC; i++)
     {
         init_lock(&procs[i].lock);
@@ -108,7 +108,7 @@ void init_userproc(void)
     release_lock(&p->lock);
 }
 
-// fork返回，第一个进程的入口暂时设为这个
+// fork返回，第一个进程的入口也是这个
 void forkret(void)
 {
     release_lock(&myproc()->lock);

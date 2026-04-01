@@ -2,7 +2,7 @@
 #define PROC_H
 
 #include "riscv.h"
-#include "vmem.h"
+#include "uservmem.h"
 #include "myprintf.h"
 #include "spinlock.h"
 #include "kmem.h"
@@ -70,15 +70,17 @@ struct proc
     void *chan;           // 唤醒通道
     int killed;           // 是否需要被回收
     int xstate;           // 退出返回值
+    struct proc *father;  // 父亲进程
 
     // 不需要持有lock
+
     uint64 kstack;               // kstack虚拟地址 ，在内核态中使用的栈
     uint64 sz;                   // 记录普通用户已经拥有的空间
     pagetable_t user_pgtbl;      // 用户态中使用的页表
     struct trapframe *trapframe; // trapframe，供用户态trap时使用
     struct context context;      // 上下文
-    struct inode *cwd;
 };
+
 struct proc *myproc(void);
 struct proc *proc_alloc(void);
 

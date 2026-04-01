@@ -33,11 +33,12 @@ KOBJS := \
 	$(K)/bcache.o \
 	$(K)/flash.o \
 	$(K)/exe.o \
+	$(K)/uservmem.o \
 
 
 UPROGS := \
 	$U/_main\
-	$U/_111\
+
 
 
 QEMU := qemu-system-riscv64
@@ -82,9 +83,6 @@ FLASH_ARGS := $(foreach prog,$(UPROGS),$(patsubst $U/_%,%,$(prog)) $(prog))
 $(MKFLASH): tools/mkflash.c
 	gcc -o $(MKFLASH) tools/mkflash.c
 
-
-
-# ========== 内核 ==========
 $(K)/kernel: $(KOBJS) $(K)/kernel.ld
 	$(LD) $(LDFLAGS) -T $(K)/kernel.ld -o $@ $(KOBJS)
 	$(OBJDUMP) -S $@ > $(K)/kernel.asm
@@ -95,8 +93,8 @@ $(K)/%.o: $(K)/%.c
 $(K)/%.o: $(K)/%.S
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-# ========== 用户程序 ==========
-ULIB :=
+
+ULIB := $U/usys.o
 
 $U/%.o: $U/%.c
 	$(CC) $(CFLAGS) -c -o $@ $<
