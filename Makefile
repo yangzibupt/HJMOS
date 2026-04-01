@@ -4,34 +4,46 @@ K := kernel
 U := user
 
 -include $(K)/*.d
+-include $(U)/*.d
 
-# 新增kernel/printf.o到编译列表
-OBJS := \
+KOBJS := \
 	$(K)/entry.o \
 	$(K)/timer.o \
 	$(K)/start.o \
 	$(K)/main.o  \
 	$(K)/spinlock.o \
+	$(K)/sleeplock.o \
 	$(K)/myprintf.o \
 	$(K)/uart.o		\
 	$(K)/string.o	\
 	$(K)/kmem.o		\
 	$(K)/vmem.o		\
+	$(K)/uvmem.o\
 	$(K)/trap.o		\
 	$(K)/kernelvec.o\
 	$(K)/proc.o\
+	$(K)/scheduler.o\
 	$(K)/trampoline.o\
 	$(K)/swtch.o\
-	$(K)/test.o		
+	$(K)/cpu.o\
+	$(K)/context.o\
+	$(K)/plic.o\
+	$(K)/virtio.o\
+	$(K)/sysproc.o\
+	$(K)/syscall.o\
+	$(K)/test.o
+
+UPROGS := \
+	$U/_test \
 
 QEMU := qemu-system-riscv64
 
 CPUS ?= 4
-QEMUOPTS := -machine virt -bios none -kernel $(K)/kernel -m 128M -nographic -smp $(CPUS)
-
-# QEMUOPTS := -machine virt -bios none -kernel kernel/kernel -m 128M -nographic -smp 8 -s -S -d int,guest_errors -D qemu.log
+QEMUOPTS := -machine virt -bios none -kernel $(K)/kernel -m 128M -nographic -smp $(CPUS) -d int 2>qemu_int.log
+QEMUOPTS += -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
 
 QEMUOPTS_COMMON = -machine virt -bios none -kernel kernel/kernel -m 128M -nographic -smp $(CPUS)
+QEMUOPTS_COMMON += -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
 QEMUOPTS_LOG    = -d int,guest_errors -D qemu.log
 QEMUOPTS_GDB    = -s -S
 
@@ -39,19 +51,25 @@ TOOLPREFIX := riscv64-unknown-elf-
 CC := $(TOOLPREFIX)gcc
 LD := $(TOOLPREFIX)ld
 OBJDUMP := $(TOOLPREFIX)objdump
+OBJCOPY := $(TOOLPREFIX)objcopy
 
-# 新增 -fno-builtin 屏蔽标准库内置函数（解决putc/puts/printf重名警告）
-CFLAGS := -Wall -Werror -O -ggdb -MD -fno-builtin
-CFLAGS += -march=rv64gc -mabi=lp64
-CFLAGS += -mcmodel=medany
-CFLAGS += -ffreestanding -fno-common -nostdlib -nostartfiles
-CFLAGS += -fno-omit-frame-pointer -I.
-CFLAGS += -DNCPU=$(CPUS)
+CFLAGS_BASE := -Wall -Werror -O -MD 
+CFLAGS_BASE += -march=rv64gc -mabi=lp64
+CFLAGS_BASE += -mcmodel=medany
+CFLAGS_BASE += -ffreestanding -fno-common -nostdlib -nostartfiles
+CFLAGS_BASE += -fno-omit-frame-pointer -I.
+CFLAGS_BASE += -DNCPU=$(CPUS)
+
+CFLAGS := $(CFLAGS_BASE)
 
 LDFLAGS := -z max-page-size=4096
 
-$(K)/kernel: $(OBJS) $(K)/kernel.ld
-	$(LD) $(LDFLAGS) -T $(K)/kernel.ld -o $@ $(OBJS)
+ifdef DEBUG
+  CFLAGS += -ggdb
+endif
+
+$(K)/kernel: $(KOBJS) $(K)/kernel.ld
+	$(LD) $(LDFLAGS) -T $(K)/kernel.ld -o $@ $(KOBJS)
 	$(OBJDUMP) -S $@ > $(K)/kernel.asm
 
 $(K)/%.o: $(K)/%.c
@@ -60,19 +78,38 @@ $(K)/%.o: $(K)/%.c
 $(K)/%.o: $(K)/%.S
 	$(CC) $(CFLAGS) -c -o $@ $<
 
+ULIB :=
 
+$U/%.o: $U/%.c
+	$(CC) $(CFLAGS) -c -o $@ $<
 
-.PHONY: all qemu clean
+$U/%.o: $U/%.S
+	$(CC) $(CFLAGS) -c -o $@ $<
+
+$U/_%: $U/%.o $(ULIB)
+	$(LD) $(LDFLAGS) -N -e main -Ttext 0 -o $@ $^
+	$(OBJDUMP) -S $@ > $@.asm
+
+mkfs/mkfs: mkfs/mkfs.c $(K)/fs.h $(K)/types.h
+	gcc -Werror -Wall -I. -o $@ $<
+
+fs.img: mkfs/mkfs $(UPROGS)
+	mkfs/mkfs $@ $(UPROGS)
+
+.PHONY: all qemu clean run debug
+
 all: qemu
 
-qemu: $(K)/kernel
+qemu: $(K)/kernel fs.img
 	$(QEMU) $(QEMUOPTS)
 
-clean:
-	rm -f $(K)/*.o $(K)/*.d $(K)/kernel $(K)/kernel.asm
-
-run:
+run: $(K)/kernel fs.img
 	$(QEMU) $(QEMUOPTS_COMMON) $(QEMUOPTS_LOG)
 
-debug:
+debug: $(K)/kernel fs.img
 	$(QEMU) $(QEMUOPTS_COMMON) $(QEMUOPTS_LOG) $(QEMUOPTS_GDB)
+
+clean:
+	rm -f $(K)/*.o $(K)/*.d $(K)/kernel $(K)/kernel.asm *.log
+	rm -f $(U)/*.o $(U)/*.d $(U)/_* $(U)/*.asm
+	rm -f mkfs/mkfs fs.img

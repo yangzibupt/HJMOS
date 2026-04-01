@@ -9,8 +9,9 @@
 #include"myprintf.h"
 #include"trap.h"
 #include"proc.h"
+#include"virtio.h"
 
-extern void test();
+
 volatile int32 inited = 0;
 spinlock_t inited_lock;
 void main(void){
@@ -22,6 +23,9 @@ void main(void){
         init_proc();
         turn_on_page();
         init_traphartid();
+        plicinit();
+        plicinithart();
+        virtio_disk_init();
         init_userproc();
         __sync_synchronize();
         init_lock(&inited_lock);
@@ -32,12 +36,13 @@ void main(void){
         while(inited==0){}
         turn_on_page();
         init_traphartid();
-
+        plicinithart();
         __sync_synchronize();
         acquire_lock(&inited_lock);
         inited++;
         release_lock(&inited_lock);
     }
+    
     scheduler();
 
     while(1){}
