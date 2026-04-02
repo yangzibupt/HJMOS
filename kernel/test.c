@@ -39,15 +39,6 @@ void test(){
         myprintf("va[%d]: ",i);
         print_pte(*pte_p);
     }
-    
-    myprintf("\n？？？？？kl调试？？？？？:\n");
-    for(int i=0; i<8; i++){
-        pte_p = find_pte(kl_pgtbl, (uint64)va[i]);
-        uint64 pa = PTE2PA(*pte_p);
-        uint64 va_found = va_from_pa(kl_pgtbl, pa);
-        myprintf("va[%d]: PA=%p -> VA=%p %s\n", i, pa, va_found, 
-                 va_found == (uint64)va[i] ? "✓" : "✗");
-    }
 }
 /*
 gdb-multiarch kernel/kernel

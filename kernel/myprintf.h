@@ -8,4 +8,5 @@
 void init_printf(void);
 int myprintf(const char *fmt, ...);
 void panic(char *s);
+void printlogo(void);
 #endif
