@@ -18,15 +18,21 @@ void printlog()
         "|          Welcome to HJMOS System            |\n"
         "+=============================================+\n");
 }
+
 int main()
 {
     printlog();
+    char *argv[8];
+    int pid = fork();
+    if (pid == 0)
+    {
+        argv[0] = "shell";
+        argv[1] = 0;
+        exec("shell", argv);
+        exit();
+    }
     while (1)
     {
-        printf("a b\n");
-        int a, b;
-        scanf("%d %d", &a, &b);
-        printf("a=%d, b=%d, sum=%d\n", a, b, a + b);
+        wait();
     }
-    exit();
 }

@@ -7,5 +7,6 @@ int fork(void);
 int wait(void);
 int uart(int cmd, long arg);
 
-void debug(int c);
+void debug();
+
 #endif

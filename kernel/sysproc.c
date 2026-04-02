@@ -15,6 +15,8 @@
 #define MAXPATH 128
 #define MAXARG 32
 #define NELEM(x) (sizeof(x) / sizeof((x)[0]))
+extern struct proc procs[NPROC];
+extern struct proc *iproc;
 uint64 sys_exec(void)
 {
     char path[MAXPATH], *argv[MAXARG];
@@ -57,9 +59,24 @@ bad:
 uint64 sys_exit(void)
 {
     struct proc *p = myproc();
+    if (p == iproc)
+    {
+        panic("panic: iproc exit");
+    }
+    for (int i = 0; i < NPROC; i++)
+    {
+        if (procs[i].father == p)
+        {
+            acquire_lock(&procs[i].lock);
+            procs[i].father = iproc;
+            release_lock(&procs[i].lock);
+        }
+    }
+    acquire_lock(&p->lock);
     p->killed = 1;
     p->state = ZOMBIE;
-    free_user_pagetable(p->user_pgtbl);
+    release_lock(&p->lock);
+    sched();
     return 0;
 }
 
@@ -87,14 +104,14 @@ uint64 sys_fork(void)
     release_lock(&np->lock);
     return pid;
 }
-extern struct proc procs[NPROC];
+
 extern spinlock_t wait_lock;
 uint64 sys_wait(void)
 {
-    acquire_lock(&wait_lock);
-    int havechild = 0;
+
     while (1)
     {
+        int havechild = 0;
         for (int i = 0; i < NPROC; i++)
         {
             if (procs[i].father == myproc())
@@ -103,17 +120,20 @@ uint64 sys_wait(void)
                 acquire_lock(&procs[i].lock);
                 if (procs[i].state == ZOMBIE)
                 {
+                    int pid = procs[i].pid;
                     procs[i].state = UNUSED;
+                    procs[i].father = 0;
                     free_user_pagetable(procs[i].user_pgtbl);
                     release_lock(&procs[i].lock);
-                    release_lock(&wait_lock);
-                    return 0;
+
+                    return pid;
                 }
                 release_lock(&procs[i].lock);
             }
         }
         if (havechild == 0)
             return -1;
+        yield();
     }
 }
 
@@ -168,6 +188,17 @@ uint64 sys_uart(void)
 
 uint64 sys_debug(void)
 {
-
+    char *states[] = {"UNUSED", "USED", "RUNNABLE", "RUNNING", "ZOMBIE"};
+    myprintf("\nPID\tSTATE\t\tFATHER\n");
+    for (int i = 0; i < NPROC; i++)
+    {
+        if (procs[i].state != UNUSED)
+        {
+            myprintf("%d\t%s\t\t%d\n",
+                     procs[i].pid,
+                     states[procs[i].state],
+                     procs[i].father ? procs[i].father->pid : -1);
+        }
+    }
     return 0;
 }

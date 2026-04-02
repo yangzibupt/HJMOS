@@ -132,6 +132,7 @@ int8 uart_getc(void)
 }
 
 // extern int myprintf(const char *fmt, ...);
+extern void yield(void);
 int8 uart_getc_blocking(void)
 {
     while (1)
@@ -145,6 +146,7 @@ int8 uart_getc_blocking(void)
             return c;
         }
         release_lock(&uart_lock);
+        yield();
     }
 }
 

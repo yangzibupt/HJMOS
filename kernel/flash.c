@@ -15,7 +15,7 @@ void flashinit(void)
     myprintf("flash: found %d apps\n", hdr->num_apps);
     for (uint32 i = 0; i < hdr->num_apps; i++)
     {
-        myprintf("  [%d] %-16s offset=0x%x size=%d\n",
+        myprintf("  [%d] %s\toffset=0x%x size=%d\n",
                  i, hdr->entries[i].name,
                  hdr->entries[i].offset,
                  hdr->entries[i].size);

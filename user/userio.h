@@ -43,8 +43,6 @@ static inline int uart_gets_blocking(void)
     return uart(UART_GETS_BLOCKING, 0);
 }
 
-/* ========== putchar / getchar（必须在 printf/scanf 之前）========== */
-
 static inline int putchar(int c)
 {
     uart_putc((char)c);
@@ -55,8 +53,6 @@ static inline int getchar(void)
 {
     return (int)uart_getc_blocking();
 }
-
-/* ========== 辅助函数 ========== */
 
 static inline int _strlen(const char *s)
 {
@@ -337,4 +333,4 @@ end:
     return matched;
 }
 
-#endif /* USERIO_H */
+#endif

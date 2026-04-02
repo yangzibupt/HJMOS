@@ -35,6 +35,7 @@ uart:
     ret
 
 debug:
-    li a7, 5          
+    li a7, 30          
     ecall
     ret
+

@@ -2,7 +2,7 @@
 
 extern char trampoline[]; // trampoline.S
 extern void forkret(void);
-
+struct proc *iproc;
 int nextpid = 1;
 struct proc procs[NPROC];
 spinlock_t pid_lock;
@@ -112,6 +112,7 @@ void init_userproc(void)
 {
     struct proc *p = proc_alloc();
     uvminit(p->user_pgtbl, (uint8 *)initcode, sizeof(initcode));
+    iproc = p;
     p->sz = PGSIZE;
     p->state = RUNNABLE;
     p->trapframe->epc = 0;

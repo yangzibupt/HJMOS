@@ -38,6 +38,9 @@ KOBJS := \
 
 UPROGS := \
 	$U/_main\
+	$U/_shell\
+	$U/_test\
+	$U/_calc\
 
 
 

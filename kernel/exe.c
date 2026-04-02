@@ -128,7 +128,6 @@ int exec(char *name, char **argv)
     p->sz = sz;
     p->trapframe->epc = elf.entry;
     p->trapframe->sp = sp;
-
     free_user_pagetable(oldpagetable);
     return argc;
 bad:
