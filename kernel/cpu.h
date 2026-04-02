@@ -9,6 +9,7 @@ struct cpu
     struct context context; // 执行swtch()后跳转的上下文
     int int_ena;
     int int_dep;
+    uint64 ticks;
 };
 
 struct cpu *mycpu(void);

@@ -6,6 +6,7 @@ void exit() __attribute__((noreturn));
 int fork(void);
 int wait(void);
 int uart(int cmd, long arg);
+void sleep(int);
 
 void debug();
 

@@ -108,7 +108,7 @@ uint64 sys_fork(void)
 extern spinlock_t wait_lock;
 uint64 sys_wait(void)
 {
-
+    acquire_lock(&wait_lock);
     while (1)
     {
         int havechild = 0;
@@ -125,15 +125,17 @@ uint64 sys_wait(void)
                     procs[i].father = 0;
                     free_user_pagetable(procs[i].user_pgtbl);
                     release_lock(&procs[i].lock);
-
+                    release_lock(&wait_lock);
                     return pid;
                 }
                 release_lock(&procs[i].lock);
             }
         }
+        release_lock(&wait_lock);
         if (havechild == 0)
             return -1;
         yield();
+        acquire_lock(&wait_lock);
     }
 }
 
@@ -184,6 +186,24 @@ uint64 sys_uart(void)
     default:
         return -1;
     }
+}
+
+extern uint64 global_ticks;
+extern spinlock_t tickslock;
+uint64 sys_sleep(void)
+{
+    int n;
+    argint(0, &n);
+
+    acquire_lock(&tickslock);
+    uint64 start = global_ticks;
+    while (global_ticks - start < (uint64)n)
+    {
+        sleep((void *)&global_ticks, &tickslock);
+    }
+
+    release_lock(&tickslock);
+    return 0;
 }
 
 uint64 sys_debug(void)

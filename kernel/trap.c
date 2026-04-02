@@ -3,8 +3,13 @@
 extern void kernelvec();
 
 extern char trampoline[], uservec[], userret[];
+
+volatile uint64 global_ticks = 0;
+spinlock_t tickslock;
+
 void init_traphartid(void)
 {
+    init_lock(&tickslock);
     w_stvec((uint64)kernelvec);
     w_sie(r_sie() | SIE_SSIE | SIE_SEIE);
 }
@@ -26,6 +31,7 @@ int devintr(uint64 scause)
     }
     return 0;
 }
+
 void kerneltrap()
 {
 
@@ -40,8 +46,15 @@ void kerneltrap()
     {
         // 清除 SSIP，否则会反复触发
         w_sip(r_sip() & ~SIP_SSIP);
+        if (r_tp() == 0)
+        {
+            global_ticks++; // 只有 CPU 0 递增全局 ticks
+            wakeup((void *)&global_ticks);
+        }
+        mycpu()->ticks++;
         if (myproc() != 0 && myproc()->state == RUNNING)
         {
+
             yield();
         }
     }
@@ -71,6 +84,7 @@ void usertrap(void)
         w_sip(r_sip() & ~2);
         if (myproc() != 0 && myproc()->state == RUNNING)
         {
+
             yield();
         }
     }

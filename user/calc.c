@@ -121,6 +121,7 @@ static int evaluate(char *expr)
 
 int main()
 {
+    printf("\033[2J\033[H");
     printf("Simple Calculator\n");
     printf("Supports: +, -, *, /, (, )\n");
     printf("Type 'exit' to quit\n\n");

@@ -7,7 +7,7 @@ uint64 timer_scratch[NCPU][5];
 void init_timer(void)
 {
     int id = r_mhartid();
-    uint64 interval = 100000000;
+    uint64 interval = 1000000;
 
     // 用 hart id 算出一个均匀分布的相位偏移
     uint64 phase = (uint64)id * interval / NCPU;

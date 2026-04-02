@@ -41,6 +41,8 @@ UPROGS := \
 	$U/_shell\
 	$U/_test\
 	$U/_calc\
+	$U/_sleep\
+	$U/_clock\
 	$U/_chat\
 
 

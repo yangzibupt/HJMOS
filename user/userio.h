@@ -10,6 +10,7 @@
 #define UART_GETS_BLOCKING 4
 
 #define BUFFER ((1L << (9 + 9 + 9 + 12 - 1)) - 3 * 4096)
+#define PRINTF_BUFSZ 1024
 
 typedef __builtin_va_list va_list;
 #define va_start(ap, last) __builtin_va_start(ap, last)
@@ -54,6 +55,8 @@ static inline int getchar(void)
     return (int)uart_getc_blocking();
 }
 
+/* ========== 字符串工具 ========== */
+
 static inline int _strlen(const char *s)
 {
     int n = 0;
@@ -61,6 +64,50 @@ static inline int _strlen(const char *s)
         n++;
     return n;
 }
+
+static inline int _isspace(int c)
+{
+    return c == ' ' || c == '\t' || c == '\n' || c == '\r';
+}
+
+static inline int _isdigit(int c)
+{
+    return c >= '0' && c <= '9';
+}
+
+/* ========== atoi ========== */
+
+__attribute__((unused)) static int atoi(const char *s)
+{
+    int val = 0;
+    int neg = 0;
+
+    // 跳过前导空白
+    while (_isspace(*s))
+        s++;
+
+    // 符号
+    if (*s == '-')
+    {
+        neg = 1;
+        s++;
+    }
+    else if (*s == '+')
+    {
+        s++;
+    }
+
+    // 数字
+    while (_isdigit(*s))
+    {
+        val = val * 10 + (*s - '0');
+        s++;
+    }
+
+    return neg ? -val : val;
+}
+
+/* ========== 数字转字符串 ========== */
 
 static int _utoa(char *buf, int bufsz, unsigned long val, int base, int uppercase)
 {
@@ -99,22 +146,44 @@ static int _itoa(char *buf, int bufsz, long val)
     return pos;
 }
 
-/* ========== printf ========== */
+/* ========== 内部：往输出缓冲区追加 ========== */
+
+static inline int _buf_putc(char *outbuf, int outpos, int outmax, char c)
+{
+    if (outpos < outmax - 1)
+        outbuf[outpos] = c;
+    return outpos + 1;
+}
+
+static inline int _buf_puts(char *outbuf, int outpos, int outmax, const char *s)
+{
+    while (*s)
+    {
+        if (outpos < outmax - 1)
+            outbuf[outpos] = *s;
+        outpos++;
+        s++;
+    }
+    return outpos;
+}
+
+/* ========== printf：先格式化到缓冲区，一次性输出 ========== */
 
 __attribute__((unused)) static int printf(const char *fmt, ...)
 {
     va_list ap;
     va_start(ap, fmt);
 
-    int written = 0;
+    char outbuf[PRINTF_BUFSZ];
+    int outpos = 0;
+    int outmax = PRINTF_BUFSZ;
     char numbuf[32];
 
     for (int i = 0; fmt[i]; i++)
     {
         if (fmt[i] != '%')
         {
-            putchar(fmt[i]);
-            written++;
+            outpos = _buf_putc(outbuf, outpos, outmax, fmt[i]);
             continue;
         }
 
@@ -128,8 +197,7 @@ __attribute__((unused)) static int printf(const char *fmt, ...)
         {
             long val = (long)va_arg(ap, int);
             int pos = _itoa(numbuf, sizeof(numbuf), val);
-            uart_puts(&numbuf[pos]);
-            written += _strlen(&numbuf[pos]);
+            outpos = _buf_puts(outbuf, outpos, outmax, &numbuf[pos]);
             break;
         }
         case 'l':
@@ -139,8 +207,7 @@ __attribute__((unused)) static int printf(const char *fmt, ...)
                 i++;
                 long val = va_arg(ap, long);
                 int pos = _itoa(numbuf, sizeof(numbuf), val);
-                uart_puts(&numbuf[pos]);
-                written += _strlen(&numbuf[pos]);
+                outpos = _buf_puts(outbuf, outpos, outmax, &numbuf[pos]);
             }
             break;
         }
@@ -148,34 +215,29 @@ __attribute__((unused)) static int printf(const char *fmt, ...)
         {
             unsigned int val = va_arg(ap, unsigned int);
             int pos = _utoa(numbuf, sizeof(numbuf), val, 10, 0);
-            uart_puts(&numbuf[pos]);
-            written += _strlen(&numbuf[pos]);
+            outpos = _buf_puts(outbuf, outpos, outmax, &numbuf[pos]);
             break;
         }
         case 'x':
         {
             unsigned long val = va_arg(ap, unsigned long);
             int pos = _utoa(numbuf, sizeof(numbuf), val, 16, 0);
-            uart_puts(&numbuf[pos]);
-            written += _strlen(&numbuf[pos]);
+            outpos = _buf_puts(outbuf, outpos, outmax, &numbuf[pos]);
             break;
         }
         case 'X':
         {
             unsigned long val = va_arg(ap, unsigned long);
             int pos = _utoa(numbuf, sizeof(numbuf), val, 16, 1);
-            uart_puts(&numbuf[pos]);
-            written += _strlen(&numbuf[pos]);
+            outpos = _buf_puts(outbuf, outpos, outmax, &numbuf[pos]);
             break;
         }
         case 'p':
         {
             void *ptr = va_arg(ap, void *);
-            uart_puts("0x");
-            written += 2;
+            outpos = _buf_puts(outbuf, outpos, outmax, "0x");
             int pos = _utoa(numbuf, sizeof(numbuf), (unsigned long)ptr, 16, 0);
-            uart_puts(&numbuf[pos]);
-            written += _strlen(&numbuf[pos]);
+            outpos = _buf_puts(outbuf, outpos, outmax, &numbuf[pos]);
             break;
         }
         case 's':
@@ -183,47 +245,39 @@ __attribute__((unused)) static int printf(const char *fmt, ...)
             const char *s = va_arg(ap, const char *);
             if (!s)
                 s = "(null)";
-            uart_puts(s);
-            written += _strlen(s);
+            outpos = _buf_puts(outbuf, outpos, outmax, s);
             break;
         }
         case 'c':
         {
             char c = (char)va_arg(ap, int);
-            putchar(c);
-            written++;
+            outpos = _buf_putc(outbuf, outpos, outmax, c);
             break;
         }
         case '%':
         {
-            putchar('%');
-            written++;
+            outpos = _buf_putc(outbuf, outpos, outmax, '%');
             break;
         }
         default:
         {
-            putchar('%');
-            putchar(fmt[i]);
-            written += 2;
+            outpos = _buf_putc(outbuf, outpos, outmax, '%');
+            outpos = _buf_putc(outbuf, outpos, outmax, fmt[i]);
             break;
         }
         }
     }
 
     va_end(ap);
-    return written;
-}
 
-/* ========== 辅助 ========== */
+    // 截断保护
+    int len = outpos < outmax - 1 ? outpos : outmax - 1;
+    outbuf[len] = '\0';
 
-static inline int _isspace(int c)
-{
-    return c == ' ' || c == '\t' || c == '\n' || c == '\r';
-}
+    // 一次性输出
+    uart_puts(outbuf);
 
-static inline int _isdigit(int c)
-{
-    return c >= '0' && c <= '9';
+    return len;
 }
 
 /* ========== scanf（行缓冲版本）========== */

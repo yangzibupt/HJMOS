@@ -3,6 +3,8 @@
 
 int main()
 {
+    sleep(10);
+    printf("\033[2J\033[H");
     printf("听见你说\n");
     printf("A. 朝阳起又落\n");
     printf("B. 外战看滔博\n");

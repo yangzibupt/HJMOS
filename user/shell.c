@@ -64,9 +64,28 @@ static int parse(char *line, char **argv, int max_args)
     argv[argc] = 0;
     return argc;
 }
+void printlog()
+{
 
+    printf("+=============================================+\n");
+    printf("|                                             |\n");
+    printf("|    _       _                                |\n");
+    printf("|   | |     (_)                               |\n");
+    printf("|   | |__    _  _ __ ___    ___   ___         |\n");
+    printf("|   | '_ \\  | || '_ ` _ \\  / _ \\ / __|        |\n");
+    printf("|   | | | | | || | | | | || (_) |\\__ \\        |\n");
+    printf("|   |_| |_| | ||_| |_| |_| \\___/ |___/        |\n");
+    printf("|          _/ |                               |\n");
+    printf("|         |__/                                |\n");
+    printf("|                                             |\n");
+    printf("+---------------------------------------------+\n");
+    printf("|          Welcome to HJMOS System            |\n");
+    printf("+=============================================+\n");
+}
 int main()
 {
+    printf("\033[2J\033[H");
+    printlog();
     char line[MAX_INPUT];
     char *argv[MAX_ARGS];
     while (1)
@@ -102,7 +121,8 @@ int main()
         else
         {
             wait();
-            printf("debug\n");
+            printf("\033[2J\033[H");
+            printlog();
         }
     }
 

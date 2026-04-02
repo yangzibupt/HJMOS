@@ -3,6 +3,7 @@
 .global fork
 .global wait
 .global uart
+.global sleep
 
 
 .global debug
@@ -33,6 +34,11 @@ uart:
     li a7, 5          
     ecall
     ret
+
+sleep:
+    li a7, 6          
+    ecall
+    ret    
 
 debug:
     li a7, 30          

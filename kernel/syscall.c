@@ -62,13 +62,17 @@ extern uint64 sys_exit(void);
 extern uint64 sys_fork(void);
 extern uint64 sys_wait(void);
 extern uint64 sys_uart(void);
+extern uint64 sys_sleep(void);
 extern uint64 sys_debug(void);
+
 static uint64 (*syscalls[])(void) = {
     [SYS_exec] sys_exec,
     [SYS_exit] sys_exit,
     [SYS_fork] sys_fork,
     [SYS_wait] sys_wait,
     [SYS_uart] sys_uart,
+    [SYS_sleep] sys_sleep,
+
     [SYS_debug] sys_debug,
 };
 
