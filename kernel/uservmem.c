@@ -9,6 +9,24 @@ void uvminit(pagetable_t pagetable, uint8 *src, uint32 sz)
     init_pte(pagetable, 0, (uint64)mem, PTE_W | PTE_R | PTE_X | PTE_U);
     memmove(mem, src, sz);
 }
+// 释放用户页表
+void free_user_pagetable(pagetable_t pagetable)
+{
+    pte_t *pte;
+    // 清除 TRAMPOLINE 映射
+    pte = find_pte(pagetable, TRAMPOLINE);
+    if (pte && (*pte & PTE_V))
+        *pte = 0;
+    // 清除 TRAPFRAME 映射
+    pte = find_pte(pagetable, TRAPFRAME);
+    if (pte && (*pte & PTE_V))
+        *pte = 0;
+    // 清除 BUFFER 映射
+    pte = find_pte(pagetable, BUFFER);
+    if (pte && (*pte & PTE_V))
+        *pte = 0;
+    free_pgtbl_pte(pagetable);
+}
 
 // 扩展用户虚拟内存从 oldsz 到 newsz，为新页面分配物理内存并建立映射
 uint64 uvmalloc(pagetable_t pagetable, uint64 oldsz, uint64 newsz, int perm)

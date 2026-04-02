@@ -74,9 +74,10 @@ struct proc
 
     // 不需要持有lock
 
-    uint64 kstack;               // kstack虚拟地址 ，在内核态中使用的栈
-    uint64 sz;                   // 记录普通用户已经拥有的空间
-    pagetable_t user_pgtbl;      // 用户态中使用的页表
+    uint64 kstack;          // kstack虚拟地址 ，在内核态中使用的栈
+    uint64 sz;              // 记录普通用户已经拥有的空间
+    pagetable_t user_pgtbl; // 用户态中使用的页表
+    int8 *buffer;
     struct trapframe *trapframe; // trapframe，供用户态trap时使用
     struct context context;      // 上下文
 };

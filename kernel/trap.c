@@ -18,6 +18,8 @@ int devintr(uint64 scause)
         {
             virtio_disk_intr();
         }
+        if (irq == UART0_IRQ)
+            uart_intr();
         if (irq != 0)
             plic_complete(irq);
         return 1;
@@ -79,6 +81,10 @@ void usertrap(void)
         {
             virtio_disk_intr();
         }
+        if (irq == UART0_IRQ)
+        {
+            uart_intr();
+        }
         if (irq != 0)
             plic_complete(irq);
     }
@@ -112,7 +118,5 @@ void usertrapret(void)
 
     uint64 satp = MAKE_SATP(myproc()->user_pgtbl);   // myproc()->user_pgtbl作PPN位 ASID暂定为0 MODE位sv39
     uint64 fn = TRAMPOLINE + (userret - trampoline); // trampoline.S 中的userret()
-                                                     // 这里为什么不能直接=userret呢，userret是链接器给出的物理地址，
-                                                     // 而我们在vmem中将trampoline.S映射到TRAMPOLINE这页
     ((void (*)(uint64, uint64))fn)(TRAPFRAME, satp);
 }

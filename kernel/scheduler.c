@@ -16,7 +16,7 @@ void scheduler(void)
             acquire_lock(&procs[i].lock);
             if (procs[i].state == RUNNABLE)
             {
-                // myprintf("hart %d: 调度进程: %d\n",r_tp(),procs[i].pid);
+                // myprintf("hart %d: 调度进程: %d\n", r_tp(), procs[i].pid);
                 procs[i].state = RUNNING;
                 c->proc = &procs[i];
                 swtch(&c->context, &procs[i].context);
@@ -42,7 +42,6 @@ void yield(void)
     struct proc *p = myproc();
     acquire_lock(&p->lock);
     p->state = RUNNABLE;
-    myprintf("yield: pid=%d", p->pid);
     sched();
     release_lock(&p->lock);
 }

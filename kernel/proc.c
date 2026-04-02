@@ -40,13 +40,24 @@ pagetable_t proc_pagetable(struct proc *proc)
     user_pgtbl = (pagetable_t)kmem_alloc();
     if (user_pgtbl == 0)
         return 0;
+    proc->buffer = (int8 *)kmem_alloc();
+    if (proc->buffer == 0)
+        return 0;
     if (init_range_pte(user_pgtbl, TRAMPOLINE, (uint64)trampoline, PGSIZE, PTE_R | PTE_X) < 0)
     {
+
+        free_pgtbl_pte(user_pgtbl);
+        return 0;
+    }
+    if (init_range_pte(user_pgtbl, BUFFER, (uint64)proc->buffer, PGSIZE, PTE_R | PTE_W | PTE_U) < 0)
+    {
+        unmap_leaf_pte(user_pgtbl);
         free_pgtbl_pte(user_pgtbl);
         return 0;
     }
     if (init_range_pte(user_pgtbl, TRAPFRAME, (uint64)proc->trapframe, PGSIZE, PTE_R | PTE_W) < 0)
     {
+        // xxxxxxx
         unmap_leaf_pte(user_pgtbl);
         free_pgtbl_pte(user_pgtbl);
         return 0;
@@ -111,6 +122,7 @@ void init_userproc(void)
 // fork返回，第一个进程的入口也是这个
 void forkret(void)
 {
+    // myprintf("forkret");
     release_lock(&myproc()->lock);
     usertrapret();
 }

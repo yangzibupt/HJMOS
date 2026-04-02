@@ -17,21 +17,6 @@ flags2perm(int flags)
     return perm;
 }
 
-// 释放用户页表（先清除 trampoline/trapframe 映射，再整体释放）
-void free_user_pagetable(pagetable_t pagetable)
-{
-    pte_t *pte;
-    // 清除 TRAMPOLINE 映射
-    pte = find_pte(pagetable, TRAMPOLINE);
-    if (pte && (*pte & PTE_V))
-        *pte = 0;
-    // 清除 TRAPFRAME 映射
-    pte = find_pte(pagetable, TRAPFRAME);
-    if (pte && (*pte & PTE_V))
-        *pte = 0;
-    free_pgtbl_pte(pagetable);
-}
-
 static int
 flash_loadseg(pagetable_t pagetable, uint64 va, uint64 flash_addr, uint32 offset, uint32 sz)
 {
@@ -103,11 +88,12 @@ int exec(char *name, char **argv)
     sz = PGROUNDUP(sz);
     {
         uint64 sz1;
-        if ((sz1 = uvmalloc(pagetable, sz, sz + 2 * PGSIZE, PTE_W)) == 0)
+        if ((sz1 = uvmalloc(pagetable, sz, sz + INIT_PG * PGSIZE, PTE_W)) == 0)
             goto bad;
         sz = sz1;
     }
-    uvmclear(pagetable, sz - 2 * PGSIZE);
+    uvmclear(pagetable, sz - INIT_PG * PGSIZE);
+
     sp = sz;
     stackbase = sp - PGSIZE;
     argc = 0;
@@ -126,6 +112,7 @@ int exec(char *name, char **argv)
             ustack[argc] = sp;
         }
     }
+
     ustack[argc] = 0;
     sp -= (argc + 1) * sizeof(uint64);
     sp -= sp % 16;
@@ -141,6 +128,7 @@ int exec(char *name, char **argv)
     p->sz = sz;
     p->trapframe->epc = elf.entry;
     p->trapframe->sp = sp;
+
     free_user_pagetable(oldpagetable);
     return argc;
 bad:

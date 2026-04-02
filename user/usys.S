@@ -1,8 +1,11 @@
 .global exec
 .global exit
-.global print
 .global fork
 .global wait
+.global uart
+
+
+.global debug
 
 exec:
     li a7, 1
@@ -14,17 +17,24 @@ exit:
     ecall
     ret
 
-print:
+
+fork:
     li a7, 3
     ecall
     ret
 
-fork:
+wait:
     li a7, 4
     ecall
     ret
 
-wait:
-    li a7, 5
+
+uart:
+    li a7, 5          
+    ecall
+    ret
+
+debug:
+    li a7, 5          
     ecall
     ret

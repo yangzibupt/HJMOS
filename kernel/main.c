@@ -38,6 +38,7 @@ void main(void)
         acquire_lock(&inited_lock);
         inited++;
         release_lock(&inited_lock);
+        myprintf("hart:%d ready\n", r_tp());
     }
     else
     {
@@ -51,29 +52,11 @@ void main(void)
         acquire_lock(&inited_lock);
         inited++;
         release_lock(&inited_lock);
+        myprintf("hart:%d ready\n", r_tp());
     }
 
-    if (r_tp() == 0)
+    while (inited < NCPU)
     {
-        while (1)
-        {
-            acquire_lock(&inited_lock);
-            if (inited == NCPU)
-            {
-                printlogo();
-                started = 1;
-                break;
-            }
-            release_lock(&inited_lock);
-        }
-    }
-    else
-    {
-        while (1)
-        {
-            if (started == 1)
-                break;
-        }
     }
     scheduler();
 

@@ -2,7 +2,7 @@
 
 void plicinit(void)
 {
-  // 设置 UART0 的中断优先级为 1（非 0 即启用）
+  // 设置 UART0 的中断优先级为 1（
   *(uint32 *)(PLIC + UART0_IRQ * 4) = 1;
 
   // 设置 VIRTIO0（磁盘）的中断优先级为 1
@@ -12,10 +12,10 @@ void plicinithart(void)
 {
   int hart = r_tp();
 
-  // 1. 启用当前 Hart 在 S-mode（内核模式）下的特定中断位
+  // 启用当前 Hart 在 S-mode（内核模式）下的特定中断位
   *(uint32 *)PLIC_SENABLE(hart) = (1 << UART0_IRQ) | (1 << VIRTIO0_IRQ);
 
-  // 2. 设置当前 Hart 的中断门槛（Threshold）为 0
+  // 设置当前 Hart 的中断门槛（Threshold）为 0
   *(uint32 *)PLIC_SPRIORITY(hart) = 0;
 }
 

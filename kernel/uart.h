@@ -24,12 +24,25 @@
 #define LSR_RX_READY (1 << 0)
 #define LSR_TX_IDLE (1 << 5)
 
+#define FCR_FIFO_ENABLE (1 << 0)
+#define FCR_FIFO_CLEAR (3 << 1)
+
+#define IER_RX_ENABLE (1 << 0)
+#define IER_TX_ENABLE (1 << 1)
+
 #define uart_read_reg(reg) (*(UART_REG(reg)))
 #define uart_write_reg(reg, v) (*(UART_REG(reg)) = (v))
+
+#define UART_BUF_SIZE 128 // uart缓冲区大小
 
 void init_uart();
 
 void sys_uart_putc(int8 c);  // 系统级uart输出字符
 void sys_uart_puts(int8 *s); // 系统级uart输出字符串
-void uart_puts(int8 *s);     // uart输出字符串
+void uart_putc(int8 c);
+void uart_puts(int8 *s);
+int8 uart_getc(void);
+int8 uart_getc_blocking(void);
+int uart_gets_blocking(int8 *s);
+void uart_intr(void);
 #endif

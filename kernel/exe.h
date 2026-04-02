@@ -6,10 +6,12 @@
 #include "string.h"
 #include "riscv.h"
 #include "spinlock.h"
-#include "proc.h"
+
 #include "elf.h"
 #include "flash.h"
+#include "uservmem.h"
 
-void free_user_pagetable(pagetable_t pagetable);
+#define INIT_PG 2
+
 int exec(char *name, char **argv);
 #endif

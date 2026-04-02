@@ -21,9 +21,11 @@
 #define TRAMPOLINE (MAXVA - PGSIZE)
 
 // 进程物理地址，间隔一个PGSIZE应对内存泄漏
-#define KSTACK(p) (TRAMPOLINE - ((p) + 1) * 2 * PGSIZE)
+#define KSTACK(p) (TRAMPOLINE - ((p) + 1) * 2 * PGSIZE - PGSIZE)
 
 #define TRAPFRAME (TRAMPOLINE - PGSIZE)
+
+#define BUFFER (TRAMPOLINE - 2 * PGSIZE)
 
 #define NPROC 64
 

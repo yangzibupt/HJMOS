@@ -1,21 +1,32 @@
-#include "kernel/myprintf.h"
-#include "kernel/types.h"
-#include "lib.h"
+#include "userlib.h"
+#include "userio.h"
+void printlog()
+{
+    printf(
+        "+=============================================+\n"
+        "|                                             |\n"
+        "|    _       _                                |\n"
+        "|   | |     (_)                               |\n"
+        "|   | |__    _  _ __ ___    ___   ___         |\n"
+        "|   | '_ \\  | || '_ ` _ \\  / _ \\ / __|        |\n"
+        "|   | | | | | || | | | | || (_) |\\__ \\        |\n"
+        "|   |_| |_| | ||_| |_| |_| \\___/ |___/        |\n"
+        "|          _/ |                               |\n"
+        "|         |__/                                |\n"
+        "|                                             |\n"
+        "+---------------------------------------------+\n"
+        "|          Welcome to HJMOS System            |\n"
+        "+=============================================+\n");
+}
 int main()
 {
-    int pid = fork();
-    if (pid == 0)
+    printlog();
+    while (1)
     {
-        // 子进程
-        print("I am child\n");
-        exit();
-    }
-    else
-    {
-        // 父进程
-        print("I am father!\n");
-        wait();
-        print("child done\n");
+        printf("a b\n");
+        int a, b;
+        scanf("%d %d", &a, &b);
+        printf("a=%d, b=%d, sum=%d\n", a, b, a + b);
     }
     exit();
 }

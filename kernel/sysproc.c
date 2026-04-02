@@ -43,8 +43,10 @@ uint64 sys_exec(void)
             goto bad;
     }
     int ret = exec(path, argv);
+
     for (i = 0; i < (int)NELEM(argv) && argv[i] != 0; i++)
         kmem_free((uint64)argv[i]);
+
     return ret;
 bad:
     for (i = 0; i < (int)NELEM(argv) && argv[i] != 0; i++)
@@ -58,14 +60,6 @@ uint64 sys_exit(void)
     p->killed = 1;
     p->state = ZOMBIE;
     free_user_pagetable(p->user_pgtbl);
-    return 0;
-}
-
-uint64 sys_print(void)
-{
-    char buf[512];
-    argstr(0, buf, 512);
-    myprintf("%s", buf);
     return 0;
 }
 
@@ -121,4 +115,59 @@ uint64 sys_wait(void)
         if (havechild == 0)
             return -1;
     }
+}
+
+#define UART_PUTC 0
+#define UART_PUTS 1
+#define UART_GETC 2
+#define UART_GETC_BLOCKING 3
+#define UART_GETS_BLOCKING 4
+uint64 sys_uart(void)
+{
+    int cmd;
+    argint(0, &cmd);
+
+    switch (cmd)
+    {
+    case UART_PUTC:
+    {
+        int c;
+        argint(1, &c);
+        uart_putc((int8)c);
+        return 0;
+    }
+    case UART_PUTS:
+    {
+        char buf[512];
+        argstr(1, buf, sizeof(buf));
+        uart_puts(buf);
+        return 0;
+    }
+    case UART_GETC:
+    {
+        return uart_getc(); // 无数据返回 -1
+    }
+    case UART_GETC_BLOCKING:
+    {
+        return uart_getc_blocking(); // 阻塞直到有数据
+    }
+    case UART_GETS_BLOCKING:
+    {
+        char buf[512];
+        int sz;
+        sz = uart_gets_blocking(buf);
+        if (sz > PGSIZE)
+            return -1;
+        memmove(myproc()->buffer, buf, sz);
+        return sz;
+    }
+    default:
+        return -1;
+    }
+}
+
+uint64 sys_debug(void)
+{
+
+    return 0;
 }

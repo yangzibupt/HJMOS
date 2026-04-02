@@ -18,6 +18,7 @@ uservec:
         sd t2, 88(a0)
         sd s0, 96(a0)
         sd s1, 104(a0)
+        
         sd a1, 120(a0)
         sd a2, 128(a0)
         sd a3, 136(a0)
@@ -68,12 +69,12 @@ userret:
         ld sp, 48(a0)
         ld gp, 56(a0)
         ld tp, 64(a0)
-  
         ld t0, 72(a0)
         ld t1, 80(a0)
         ld t2, 88(a0)
         ld s0, 96(a0)
         ld s1, 104(a0)
+
         ld a1, 120(a0)
         ld a2, 128(a0)
         ld a3, 136(a0)
