@@ -9,6 +9,28 @@ void uvminit(pagetable_t pagetable, uint8 *src, uint32 sz)
     init_pte(pagetable, 0, (uint64)mem, PTE_W | PTE_R | PTE_X | PTE_U);
     memmove(mem, src, sz);
 }
+// 缩小用户虚拟内存从 oldsz 到 newsz，释放多余的物理页
+uint64 uvmdealloc(pagetable_t pagetable, uint64 oldsz, uint64 newsz)
+{
+    if (newsz >= oldsz)
+        return oldsz;
+    uint64 newbound = PGROUNDUP(newsz);
+    if (newbound < PGROUNDUP(oldsz))
+    {
+        for (uint64 va = newbound; va < PGROUNDUP(oldsz); va += PGSIZE)
+        {
+            pte_t *pte = find_pte(pagetable, va);
+            if (pte && (*pte & PTE_V))
+            {
+                uint64 pa = PTE2PA(*pte);
+                kmem_free(pa);
+                *pte = 0;
+            }
+        }
+    }
+    return newsz;
+}
+
 // 释放用户页表
 void free_user_pagetable(pagetable_t pagetable)
 {
@@ -37,7 +59,8 @@ uint64 uvmalloc(pagetable_t pagetable, uint64 oldsz, uint64 newsz, int perm)
     {
         char *mem = (char *)kmem_alloc();
         if (mem == 0)
-            memset(mem, 0, PGSIZE);
+            return 0;
+        memset(mem, 0, PGSIZE);
         if (init_pte(pagetable, va, (uint64)mem, perm | PTE_R | PTE_U) < 0)
         {
             kmem_free((uint64)mem);

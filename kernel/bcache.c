@@ -1,5 +1,7 @@
 #include "bcache.h"
 
+struct bcache_struct bcache;
+
 void bcache_init(void)
 {
 

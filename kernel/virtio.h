@@ -112,4 +112,58 @@ void virtio_disk_init(void);
 void virtio_disk_rw(struct buf *, int);
 void virtio_disk_intr(void);
 
+// ========== virtio-net 网卡 ==========
+
+// 网卡描述符数量
+#define NET_NUM 8
+
+// 网卡缓冲区大小: 10(hdr) + 1514(max frame: 1500 + 14 eth header)
+#define NET_BUF_SIZE 1526
+#define VIRTIO_NET_HDR_SIZE 10
+
+// virtio-net 特性位
+#define VIRTIO_NET_F_CSUM       0
+#define VIRTIO_NET_F_GUEST_CSUM 1
+#define VIRTIO_NET_F_MAC        5
+#define VIRTIO_NET_F_GSO        6
+#define VIRTIO_NET_F_MRG_RXBUF  15
+#define VIRTIO_NET_F_STATUS     16
+
+// virtio-net 包头（10字节，每个收发包前缀）
+struct virtio_net_hdr {
+  uint8  flags;
+  uint8  gso_type;
+  uint16 hdr_len;
+  uint16 gso_size;
+  uint16 csum_start;
+  uint16 csum_offset;
+  uint16 num_buffers;
+};
+
+// 网卡专用的可用环（ring[NET_NUM]）
+struct virtq_avail_net {
+  uint16 flags;
+  uint16 idx;
+  uint16 ring[NET_NUM];
+  uint16 unused;
+};
+
+struct virtq_used_elem_net {
+  uint32 id;
+  uint32 len;
+};
+
+// 网卡专用的已用环（ring[NET_NUM]）
+struct virtq_used_net {
+  uint16 flags;
+  uint16 idx;
+  struct virtq_used_elem_net ring[NET_NUM];
+};
+
+void virtio_net_init(void);
+int  virtio_net_send(const uint8 *data, uint32 len);
+int  virtio_net_recv(uint8 *data, uint32 *len);
+void virtio_net_intr(void);
+void virtio_net_info(void);
+
 #endif

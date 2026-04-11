@@ -79,4 +79,14 @@ int strncmp(const char *p, const char *q, uint32 n)
         return 0;
     return (uint8)*p - (uint8)*q;
 }
+
+__attribute__((unused)) static char *strncpy(char *dst, const char *src, uint32 n)
+{
+    char *os = dst;
+    while (n-- > 0 && (*dst++ = *src++) != 0)
+        ;
+    while (n-- > 0)
+        *dst++ = 0;
+    return os;
+}
 #endif

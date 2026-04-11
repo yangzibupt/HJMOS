@@ -23,3 +23,13 @@ void release_sleeplock(struct sleeplock *lk)
     wakeup(lk);
     release_lock(&lk->spinlock);
 }
+
+// 检查当前 CPU 是否持有该睡眠锁
+int holding_sleeplock(struct sleeplock *lk)
+{
+    int r;
+    acquire_lock(&lk->spinlock);
+    r = lk->locked;
+    release_lock(&lk->spinlock);
+    return r;
+}

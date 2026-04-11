@@ -11,6 +11,7 @@
 #include "virtio.h"
 #include "syscall.h"
 #include "exe.h"
+#include "file.h"
 
 #define MAXPATH 128
 #define MAXARG 32
@@ -63,6 +64,15 @@ uint64 sys_exit(void)
     {
         panic("panic: iproc exit");
     }
+    // 关闭所有打开的文件
+    for (int fd = 0; fd < NOFILE; fd++)
+    {
+        if (p->ofile[fd])
+        {
+            file_close(p->ofile[fd]);
+            p->ofile[fd] = 0;
+        }
+    }
     for (int i = 0; i < NPROC; i++)
     {
         if (procs[i].father == p)
@@ -96,6 +106,12 @@ uint64 sys_fork(void)
     *(np->trapframe) = *(p->trapframe);
     np->trapframe->a0 = 0;
     np->sz = p->sz;
+    // 复制文件描述符表
+    for (int fd = 0; fd < NOFILE; fd++)
+    {
+        if (p->ofile[fd])
+            np->ofile[fd] = file_dup(p->ofile[fd]);
+    }
     int pid;
     acquire_lock(&np->lock);
     np->state = RUNNABLE;
@@ -206,19 +222,104 @@ uint64 sys_sleep(void)
     return 0;
 }
 
+// ========== net 系统调用 ==========
+
+#define NET_INFO 0  // 打印网卡状态
+#define NET_SEND 1  // 发送原始以太网帧
+#define NET_RECV 2  // 接收原始以太网帧
+
+uint64 sys_net(void)
+{
+    int cmd;
+    argint(0, &cmd);
+
+    switch (cmd) {
+    case NET_INFO:
+    {
+        virtio_net_info();
+        return 0;
+    }
+    case NET_SEND:
+    {
+        // a1: 用户缓冲区地址, a2: 帧长度
+        uint64 user_buf;
+        int len;
+        argaddr(1, &user_buf);
+        argint(2, &len);
+
+        if (len <= 0 || len > 1500)
+            return -1;
+
+        uint8 pkt[1500];
+        if (copyin(myproc()->user_pgtbl, (char *)pkt, user_buf, len) < 0)
+            return -1;
+
+        return virtio_net_send(pkt, len);
+    }
+    case NET_RECV:
+    {
+        // a1: 用户缓冲区地址
+        uint64 user_buf;
+        argaddr(1, &user_buf);
+
+        uint8 pkt[1500];
+        uint32 len;
+        int n = virtio_net_recv(pkt, &len);
+        if (n > 0) {
+            if (copyout(myproc()->user_pgtbl, user_buf, (char *)pkt, len) < 0)
+                return -1;
+        }
+        return n; // 返回帧长度，0 表示无数据
+    }
+    default:
+        return -1;
+    }
+}
+
+// ========== debug 系统调用 ==========
+
+uint64 sys_sbrk(void)
+{
+    int n;
+    argint(0, &n);
+    struct proc *p = myproc();
+    uint64 oldsz = p->sz;
+    if (n > 0)
+    {
+        if (uvmalloc(p->user_pgtbl, oldsz, oldsz + n, PTE_W) == 0)
+            return -1;
+        p->sz = oldsz + n;
+    }
+    else if (n < 0)
+    {
+        uint64 newsz = oldsz + n;
+        if (newsz < 0)
+            return -1;
+        uvmdealloc(p->user_pgtbl, oldsz, newsz);
+        p->sz = newsz;
+    }
+    return oldsz;
+}
+
 uint64 sys_debug(void)
 {
-    char *states[] = {"UNUSED", "USED", "RUNNABLE", "RUNNING", "ZOMBIE"};
-    myprintf("\nPID\tSTATE\t\tFATHER\n");
-    for (int i = 0; i < NPROC; i++)
-    {
-        if (procs[i].state != UNUSED)
+    int cmd;
+    argint(0, &cmd);
+
+    if (cmd == 0) {
+        char *states[] = {"UNUSED", "USED", "RUNNABLE", "RUNNING", "ZOMBIE"};
+        myprintf("\nPID\tSTATE\t\tFATHER\n");
+        for (int i = 0; i < NPROC; i++)
         {
-            myprintf("%d\t%s\t\t%d\n",
-                     procs[i].pid,
-                     states[procs[i].state],
-                     procs[i].father ? procs[i].father->pid : -1);
+            if (procs[i].state != UNUSED)
+            {
+                myprintf("%d\t%s\t\t%d\n",
+                         procs[i].pid,
+                         states[procs[i].state],
+                         procs[i].father ? procs[i].father->pid : -1);
+            }
         }
+        return 0;
     }
-    return 0;
+    return -1;
 }

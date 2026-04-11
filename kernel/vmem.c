@@ -16,6 +16,7 @@ void init_vmem(void)
     init_range_pte(kl_pgtbl, PLIC, PLIC, 0x400000, PTE_R | PTE_W);
     init_range_pte(kl_pgtbl, FLASH_BASE, FLASH_BASE, FLASH_SIZE, PTE_R);
     init_range_pte(kl_pgtbl, VIRTIO0, VIRTIO0, PGSIZE, PTE_R | PTE_W);
+    init_range_pte(kl_pgtbl, VIRTIO1, VIRTIO1, PGSIZE, PTE_R | PTE_W);
     init_range_pte(kl_pgtbl, KERNBASE, KERNBASE, (uint64)ETEXT - KERNBASE, PTE_X | PTE_R);
     init_range_pte(kl_pgtbl, (uint64)ETEXT, (uint64)ETEXT, PHYSTOP - (uint64)ETEXT, PTE_W | PTE_R);
     init_range_pte(kl_pgtbl, TRAMPOLINE, (uint64)trampoline, PGSIZE, PTE_X | PTE_R);

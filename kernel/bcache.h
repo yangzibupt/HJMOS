@@ -11,7 +11,7 @@
 #define NBUCKETS 7
 #define HASH(blockno) (blockno % NBUCKETS)
 
-struct
+struct bcache_struct
 {
     spinlock_t lk;
     struct buf buf[NBUF];
@@ -20,7 +20,9 @@ struct
         spinlock_t lk;
         struct buf head;
     } buckets[NBUCKETS];
-} bcache;
+};
+
+extern struct bcache_struct bcache;
 
 void bcache_init(void);
 struct buf *bread(uint32 dev, uint32 blockno);

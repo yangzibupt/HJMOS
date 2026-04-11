@@ -134,6 +134,28 @@ static void print_hex(unsigned long x, char **pp, char *end)
     }
 }
 
+// 带前导零填充的十六进制打印，如 %02x
+static void print_hex_padded(unsigned long x, int width, char **pp, char *end)
+{
+    char buf[32];
+    const char *digits = "0123456789abcdef";
+    int i = 0;
+
+    do {
+        buf[i++] = digits[x & 0xf];
+        x >>= 4;
+    } while (x > 0 && i < (int)sizeof(buf));
+
+    // 用前导零填充到指定宽度
+    while (i < width)
+        buf[i++] = '0';
+
+    while (i > 0)
+    {
+        myput(buf[--i], pp, end);
+    }
+}
+
 static void print_ptr(void *pval, char **pp, char *end)
 {
     unsigned long x = (unsigned long)pval;
@@ -198,6 +220,26 @@ int myprintf(const char *fmt, ...)
             break;
         }
 
+        // 处理 0 填充宽度，如 %02x, %04x
+        int pad_zero = 0;
+        int pad_width = 0;
+        if (c == '0' && fmt[i + 1] >= '1' && fmt[i + 1] <= '9')
+        {
+            i++;
+            pad_zero = 1;
+            while (fmt[i] >= '0' && fmt[i] <= '9')
+            {
+                pad_width = pad_width * 10 + (fmt[i] - '0');
+                i++;
+            }
+            c = fmt[i];
+            if (c == '\0')
+            {
+                myput('%', &p, end);
+                break;
+            }
+        }
+
         // 处理长度修饰符 'l'
         if (c == 'l')
         {
@@ -244,7 +286,10 @@ int myprintf(const char *fmt, ...)
         case 'x':
         {
             unsigned int x = va_arg(args, unsigned int);
-            print_hex((unsigned long)x, &p, end);
+            if (pad_zero)
+                print_hex_padded((unsigned long)x, pad_width, &p, end);
+            else
+                print_hex((unsigned long)x, &p, end);
             break;
         }
         case 'p':

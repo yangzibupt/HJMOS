@@ -55,6 +55,16 @@ static inline int getchar(void)
     return (int)uart_getc_blocking();
 }
 
+/* ========== 网卡系统调用 ========== */
+
+#define NET_INFO 0
+#define NET_SEND 1
+#define NET_RECV 2
+
+static inline int net_info(void)            { return net(NET_INFO, 0, 0); }
+static inline int net_send(void *buf, int len) { return net(NET_SEND, (long)buf, (long)len); }
+static inline int net_recv(void *buf)       { return net(NET_RECV, (long)buf, 0); }
+
 /* ========== 字符串工具 ========== */
 
 static inline int _strlen(const char *s)
@@ -127,6 +137,27 @@ static int _utoa(char *buf, int bufsz, unsigned long val, int base, int uppercas
     return pos;
 }
 
+// 带前导零填充的数字转字符串，如 %02x
+static int _utoa_padded(char *buf, int bufsz, unsigned long val, int base, int uppercase, int width)
+{
+    const char *digits = uppercase ? "0123456789ABCDEF" : "0123456789abcdef";
+    int pos = bufsz - 1;
+    buf[pos] = '\0';
+    int count = 0;
+    do {
+        buf[--pos] = digits[val % base];
+        val /= base;
+        count++;
+    } while (val && pos > 0);
+    // 用前导零填充到指定宽度
+    while (count < width && pos > 0)
+    {
+        buf[--pos] = '0';
+        count++;
+    }
+    return pos;
+}
+
 static int _itoa(char *buf, int bufsz, long val)
 {
     int neg = 0;
@@ -191,6 +222,22 @@ __attribute__((unused)) static int printf(const char *fmt, ...)
         if (!fmt[i])
             break;
 
+        // 处理 0 填充宽度，如 %02x, %04x
+        int pad_zero = 0;
+        int pad_width = 0;
+        if (fmt[i] == '0' && fmt[i + 1] >= '1' && fmt[i + 1] <= '9')
+        {
+            i++;
+            pad_zero = 1;
+            while (fmt[i] >= '0' && fmt[i] <= '9')
+            {
+                pad_width = pad_width * 10 + (fmt[i] - '0');
+                i++;
+            }
+            if (!fmt[i])
+                break;
+        }
+
         switch (fmt[i])
         {
         case 'd':
@@ -221,14 +268,22 @@ __attribute__((unused)) static int printf(const char *fmt, ...)
         case 'x':
         {
             unsigned long val = va_arg(ap, unsigned long);
-            int pos = _utoa(numbuf, sizeof(numbuf), val, 16, 0);
+            int pos;
+            if (pad_zero)
+                pos = _utoa_padded(numbuf, sizeof(numbuf), val, 16, 0, pad_width);
+            else
+                pos = _utoa(numbuf, sizeof(numbuf), val, 16, 0);
             outpos = _buf_puts(outbuf, outpos, outmax, &numbuf[pos]);
             break;
         }
         case 'X':
         {
             unsigned long val = va_arg(ap, unsigned long);
-            int pos = _utoa(numbuf, sizeof(numbuf), val, 16, 1);
+            int pos;
+            if (pad_zero)
+                pos = _utoa_padded(numbuf, sizeof(numbuf), val, 16, 1, pad_width);
+            else
+                pos = _utoa(numbuf, sizeof(numbuf), val, 16, 1);
             outpos = _buf_puts(outbuf, outpos, outmax, &numbuf[pos]);
             break;
         }

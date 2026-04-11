@@ -8,6 +8,7 @@
 #include "kmem.h"
 #include "trap.h"
 #include "cpu.h"
+#include "file.h"
 
 //
 struct trapframe
@@ -78,6 +79,7 @@ struct proc
     uint64 sz;              // 记录普通用户已经拥有的空间
     pagetable_t user_pgtbl; // 用户态中使用的页表
     int8 *buffer;
+    struct file *ofile[NOFILE]; // 打开文件表
     struct trapframe *trapframe; // trapframe，供用户态trap时使用
     struct context context;      // 上下文
 };

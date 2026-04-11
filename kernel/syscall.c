@@ -63,15 +63,37 @@ extern uint64 sys_fork(void);
 extern uint64 sys_wait(void);
 extern uint64 sys_uart(void);
 extern uint64 sys_sleep(void);
+extern uint64 sys_net(void);
+extern uint64 sys_open(void);
+extern uint64 sys_read(void);
+extern uint64 sys_write(void);
+extern uint64 sys_close(void);
+extern uint64 sys_fstat(void);
+extern uint64 sys_mkdir(void);
+extern uint64 sys_unlink(void);
+extern uint64 sys_chdir(void);
+extern uint64 sys_dup(void);
+extern uint64 sys_sbrk(void);
 extern uint64 sys_debug(void);
 
 static uint64 (*syscalls[])(void) = {
-    [SYS_exec] sys_exec,
-    [SYS_exit] sys_exit,
-    [SYS_fork] sys_fork,
-    [SYS_wait] sys_wait,
-    [SYS_uart] sys_uart,
+    [SYS_exec]  sys_exec,
+    [SYS_exit]  sys_exit,
+    [SYS_fork]  sys_fork,
+    [SYS_wait]  sys_wait,
+    [SYS_uart]  sys_uart,
     [SYS_sleep] sys_sleep,
+    [SYS_net]   sys_net,
+    [SYS_open]  sys_open,
+    [SYS_read]  sys_read,
+    [SYS_write] sys_write,
+    [SYS_close] sys_close,
+    [SYS_fstat] sys_fstat,
+    [SYS_mkdir] sys_mkdir,
+    [SYS_unlink] sys_unlink,
+    [SYS_chdir] sys_chdir,
+    [SYS_dup]   sys_dup,
+    [SYS_sbrk]  sys_sbrk,
 
     [SYS_debug] sys_debug,
 };

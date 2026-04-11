@@ -122,6 +122,7 @@ int exec(char *name, char **argv)
         goto bad;
 
     // 覆盖旧的进程空间
+    memset(p->trapframe, 0, sizeof(*p->trapframe));
     p->trapframe->a1 = sp;
     oldpagetable = p->user_pgtbl;
     p->user_pgtbl = pagetable;

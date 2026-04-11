@@ -12,4 +12,5 @@ struct sleeplock
 void init_sleeplock(struct sleeplock *lk);
 void acquire_sleeplock(struct sleeplock *lk);
 void release_sleeplock(struct sleeplock *lk);
+int holding_sleeplock(struct sleeplock *lk);
 #endif

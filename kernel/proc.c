@@ -1,4 +1,5 @@
 #include "proc.h"
+#include "file.h"
 
 extern char trampoline[]; // trampoline.S
 extern void forkret(void);
@@ -80,6 +81,7 @@ struct proc *proc_alloc(void)
             procs[i].trapframe = (struct trapframe *)kmem_alloc();
             procs[i].user_pgtbl = proc_pagetable(&procs[i]);
             memset(&procs[i].context, 0, sizeof(struct context));
+            memset(procs[i].ofile, 0, sizeof(procs[i].ofile));
             procs[i].context.ra = (uint64)forkret; // 的第一次切到这个进程时调用forkret
             procs[i].context.sp = procs[i].kstack + PGSIZE;
             return &procs[i];
@@ -125,5 +127,13 @@ void forkret(void)
 {
     // myprintf("forkret");
     release_lock(&myproc()->lock);
+    // 第一个进程首次运行时，在此完成文件系统初始化
+    // （需要进程上下文，因为 bread 需要 sleep）
+    static int fs_inited = 0;
+    if (!fs_inited)
+    {
+        fs_init_late();
+        fs_inited = 1;
+    }
     usertrapret();
 }
