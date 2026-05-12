@@ -25,7 +25,7 @@ int devintr(uint64 scause)
         }
         if (irq == VIRTIO1_IRQ)
         {
-            virtio_net_intr();
+            // virtio_net_intr();
         }
         if (irq == UART0_IRQ)
             uart_intr();
@@ -67,7 +67,9 @@ void kerneltrap()
     else
     {
         myprintf("kerneltrap(): unexpected scause %p\n            sepc=%p stval=%p \n", scause, sepc, stval);
-        while (1) {} // 停止，避免打印过多内容
+        while (1)
+        {
+        } // 停止，避免打印过多内容
     }
     w_sepc(sepc);
     w_sstatus(sstatus);
@@ -104,7 +106,7 @@ void usertrap(void)
         }
         if (irq == VIRTIO1_IRQ)
         {
-            virtio_net_intr();
+            // virtio_net_intr();
         }
         if (irq == UART0_IRQ)
         {
@@ -119,7 +121,9 @@ void usertrap(void)
     {
         myprintf("usertrap(): unexpected scause %p pid=%d\n", r_scause(), p->pid);
         myprintf("            sepc=%p stval=%p\n", r_sepc(), r_stval());
-        while(1) {} // 挂起以便观察
+        while (1)
+        {
+        } // 挂起以便观察
     }
     usertrapret();
 }

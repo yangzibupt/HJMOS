@@ -15,7 +15,7 @@ HJMOS 是一个教学用的操作系统内核项目，旨在帮助理解操作�
 - **文件系统**：三层索引 inode（直接块 + 一次间址 + 二次间址），支持目录与文件读写
 - **调度器**：基于时间片的多进程轮转调度
 - **系统调用**：exec、exit、fork、wait、sbrk、open、read、write、close、mkdir、unlink、chdir 等
-- **设备驱动**：UART 串口驱动（中断模式）、Virtio-blk 磁盘驱动、Virtio-net 网卡驱动
+- **设备驱动**：UART 串口驱动（中断模式）、Virtio-blk 磁盘驱动
 - **中断处理**：PLIC 中断控制器，定时器中断，外部设备中断
 - **同步原语**：自旋锁、睡眠锁
 - **用户程序**：Shell、ls、cat、mkdir、rm、touch、vi 等，通过 Flash 镜像加载
@@ -95,7 +95,6 @@ HJMOS 实现了一个基于 virtio-blk 磁盘的简易文件系统：
 │   ├── block.h          # 块大小与文件系统参数
 │   ├── uart.c/h         # UART 串口驱动
 │   ├── virtio.c/h       # Virtio 块设备驱动
-│   ├── virtio_net.c/h   # Virtio 网卡驱动
 │   ├── plic.c/h         # PLIC 中断控制器
 │   ├── flash.c/h        # Flash 程序存储
 │   ├── exe.c/h          # ELF 加载与 exec 实现
@@ -161,7 +160,7 @@ HJMOS 实现了一个基于 virtio-blk 磁盘的简易文件系统：
 | 4    | wait   | 等待子进程退出     |
 | 5    | uart   | UART 读写          |
 | 6    | sleep  | 休眠指定时间       |
-| 7    | net    | 网络收发           |
+| 7    | net    | 网络收发（未完成） |
 | 8    | open   | 打开文件           |
 | 9    | read   | 读取文件           |
 | 10   | write  | 写入文件           |

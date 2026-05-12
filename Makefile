@@ -28,7 +28,6 @@ KOBJS := \
 	$(K)/context.o \
 	$(K)/plic.o \
 	$(K)/virtio.o \
-	$(K)/virtio_net.o \
 	$(K)/sysproc.o \
 	$(K)/sysfile.o \
 	$(K)/syscall.o \

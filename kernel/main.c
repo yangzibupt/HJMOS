@@ -33,11 +33,10 @@ void main(void)
         plicinithart();
         flashinit();
         virtio_disk_init();
-        virtio_net_init();
         bcache_init();
-        fs_init(1);        // 设置文件系统设备号（无磁盘 I/O）
-        icache_init();     // 初始化 inode 缓存（仅初始化锁，无磁盘 I/O）
-        file_init();       // 初始化文件表（仅初始化锁，无磁盘 I/O）
+        fs_init(1);    // 设置文件系统设备号（无磁盘 I/O）
+        icache_init(); // 初始化 inode 缓存（仅初始化锁，无磁盘 I/O）
+        file_init();   // 初始化文件表（仅初始化锁，无磁盘 I/O）
         init_userproc();
         __sync_synchronize();
         init_lock(&inited_lock);
