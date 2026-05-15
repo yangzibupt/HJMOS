@@ -120,6 +120,12 @@ $U/%.o: $U/%.c
 $U/%.o: $U/%.S
 	$(CC) $(CFLAGS) -c -o $@ $<
 
+# main程序需要链接test.o
+$U/_main: $U/main.o $U/test.o $(ULIB)
+	$(LD) $(LDFLAGS) -N -e main -Ttext 0 -o $@ $^
+	$(OBJDUMP) -S $@ > $@.asm
+
+# 其他用户程序
 $U/_%: $U/%.o $(ULIB)
 	$(LD) $(LDFLAGS) -N -e main -Ttext 0 -o $@ $^
 	$(OBJDUMP) -S $@ > $@.asm
