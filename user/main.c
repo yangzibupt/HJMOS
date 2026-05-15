@@ -1,21 +1,24 @@
 #include "userlib.h"
 #include "userio.h"
 
+extern void run_all_tests();
 
 int main()
 {
+    printf("========================================\n");
+    printf("   HJMOS Init Process\n");
+    printf("========================================\n");
+    printf("\nStarting system call interface tests...\n");
     
-    char *argv[8];
-    int pid = fork();
-    if (pid == 0)
-    {
-        argv[0] = "shell";
-        argv[1] = 0;
-        exec("shell", argv);
-        exit();
-    }
+    run_all_tests();
+    
+    printf("\n========================================\n");
+    printf("   System Ready\n");
+    printf("========================================\n");
+    printf("Init process will keep running...\n");
+    
     while (1)
     {
-        wait();
+        sleep(10);
     }
 }
