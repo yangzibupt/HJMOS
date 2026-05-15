@@ -55,7 +55,7 @@ void test_file_operations()
         unlink(test_file);
     }
     
-    fd = open(test_file, 0);
+    fd = open(test_file, 0x201);
     int n = write(fd, test_content, _strlen(test_content));
     close(fd);
     
@@ -136,7 +136,7 @@ void test_tool_programs()
     {
         char *argv[8];
         argv[0] = "cat";
-        argv[1] = "usys.S";
+        argv[1] = "hello.txt";
         argv[2] = 0;
         exec("cat", argv);
         exit();
