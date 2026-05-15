@@ -42,14 +42,11 @@ KOBJS := \
 
 UPROGS := \
 	$U/_main\
-	$U/_shell\
 	$U/_sleep\
 	$U/_ls\
 	$U/_cat\
 	$U/_mkdir\
 	$U/_rm\
-	$U/_touch\
-	$U/_vi\
 
 
 
