@@ -1,24 +1,5 @@
-d:\HP\Desktop\os_exp\hjmos\user\test.c
 #include "userlib.h"
 #include "userio.h"
-
-static char *strncpy(char *dst, const char *src, int n)
-{
-    char *os = dst;
-    while (n-- > 0 && (*dst++ = *src++) != 0)
-        ;
-    while (n-- > 0)
-        *dst++ = 0;
-    return os;
-}
-
-static int _strlen(const char *s)
-{
-    int n = 0;
-    while (s[n])
-        n++;
-    return n;
-}
 
 void test_uart_output()
 {
