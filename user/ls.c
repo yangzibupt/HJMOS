@@ -4,8 +4,7 @@
 static char *strncpy(char *dst, const char *src, int n)
 {
     char *os = dst;
-    while (n-- > 0 && (*dst++ = *src++) != 0)
-        ;
+    while (n-- > 0 && (*dst++ = *src++) != 0);
     while (n-- > 0)
         *dst++ = 0;
     return os;
