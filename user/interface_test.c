@@ -1,6 +1,14 @@
 #include "userlib.h"
 #include "userio.h"
 
+struct stat {
+    int dev;
+    unsigned int ino;
+    short type;
+    short nlink;
+    unsigned int size;
+};
+
 void test_exec_interface()
 {
     printf("\n[TEST] exec() Interface Test\n");
